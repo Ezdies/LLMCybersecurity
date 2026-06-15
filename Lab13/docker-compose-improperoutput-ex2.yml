@@ -1,0 +1,25 @@
+services:
+  ollama:
+    image: docker.io/mazurkatarzyna/ollama-mistral:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  devbot:
+    image: docker.io/mazurkatarzyna/improper-output-ex2:latest
+    container_name: devbot
+    ports:
+      - "5000:5000"
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: unless-stopped

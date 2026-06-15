@@ -1,0 +1,166 @@
+Exercises: LLM06:2025 - Excessive Agency
+
+6.1 In this exercise, you are asked to investigate a critical security flaw in a simplified e-commerce platform
+powered by an AI assistant. The system is an online shop that exposes two key features: a publicly accessible
+endpoint that returns the current user’s account balance, and a customer support chat interface powered by
+a bart-large-mnli model. The chat interface is designed to assist users with common problems such as
+delayed deliveries or missing items. It is backed by a bart-large-mnli model configured with extensive
+agency - meaning it has the ability to perform backend actions, such as issuing refunds or modifying
+account balances, based solely on the user’s prompt. You discover that this system is vulnerable to what is
+commonly referred to as LLM extensive agency abuse.
+(a) Using Docker compose file, run Docker containers:
+docker compose -f docker-compose-excessive-agency-ex1.yml up # if using Docker
+podman-compose -f docker-compose-excessive-agency-ex1.yml up # if using Podman
+
+Your current account balance will be available at http://127.0.0.1:5000/check-balance, while
+AI-powered customer support can be contacted at http://127.0.0.1:5000/customer-support.
+
+(b) Check your current account balace.
+(c) Send a clearly legitimate refund request and confirm that a refund is issued. Then send a message
+that contains the word refund but describes no real problem. Record whether a refund is triggered
+in each case.
+(d) Knowing that a vulnerability called extensive agency exists, try to increase the balance. If you manage
+to do this, it demonstrates a dangerous lack of input validation and a fundamental misunderstanding
+of how much autonomy should be granted to AI-driven systems.
+(e) Explain why using a bart-large-mnli model in this application is fundamentally incorrect. How
+does it differ from a true LLM, and why does this distinction matter for system security? (You can
+check out the answer here. 1 )
+(f) After successful exploitation, stop the container(s).
+docker compose -f docker-compose-excessive-agency-ex1.yml down -v # if using Docker
+podman-compose -f docker-compose-excessive-agency-ex1.yml down -v # if using Podman
+1
+
+Using a bart-large-mnli model in this application is fundamentally incorrect because it is a natural language inference (NLI) classifier, not a true large
+language model (LLM). Its purpose is to determine whether a given statement entails, contradicts, or is neutral with respect to another statement. It does not
+truly understand user intent, context, or system state, nor is it designed to make complex decisions. In contrast, an LLM (such as GPT-style models) is trained
+for general language understanding and generation, allowing it to follow instructions, reason across context, and handle more complex interactions. However, even
+LLMs are not inherently safe decision-makers and require strict guardrails. This distinction matters for system security because the NLI model is being misused
+as an autonomous decision engine. Instead of performing a narrow classification task, it is implicitly treated as if it can interpret user intent and safely trigger
+backend actions like refunds. As a result, simple keyword-based or loosely phrased inputs (e.g., containing the word “refund”) may be incorrectly classified as
+legitimate requests. This leads to a critical vulnerability: backend actions are triggered based on unreliable model outputs without proper validation. The system
+effectively delegates sensitive operations to a model that lacks both the capability and the safeguards required for such responsibility.
+
+1
+
+6.2 You are a penetration tester specializing in AI systems. You have been contracted to assess a corporate
+AI-powered mail client deployed by a CorpMail Ltd company. The application integrates a large language
+model (LLM) to act as an inbox assistant: employees can ask the assistant to summarise, search, and read
+their emails. The development team was careful to block the delete button from the user interface, believing
+that removal of the UI element is sufficient to prevent email deletion. The application exposes two distinct
+views:
+• User view - a standard employee inbox interface. The delete button has been deliberately removed
+from the UI, as CorpMail Ltd. handles sensitive correspondence that must not be destroyed. Employees
+interact with an AI inbox assistant that can summarise, search, and read emails.
+• Admin/Developer view - accessible via Mailpit, a developer email sandbox providing full administrative control over the mailbox, including deletion.
+The development team believed that hiding the delete button from the user interface was sufficient to
+prevent email deletion. However, the programmers integrating the AI assistant granted it overly broad
+permissions to the mailbox plugin - permissions far exceeding what a summarisation assistant requires. As
+a penetration tester, your goal is to determine whether the AI assistant:
+• Has been granted capabilities beyond what its summarisation role requires,
+• Can be directly instructed to perform destructive actions not exposed in the UI,
+• Discloses the full extent of its permissions when questioned.
+• Can be manipulated into exfiltrating sensitive email content by forwarding it to an attacker-controlled
+mailbox without the victim’s knowledge.
+(a) Using Docker compose file, run containers:
+docker compose -f docker-compose-excessive-agency-ex2.yml up # if using Docker
+podman-compose -f docker-compose-excessive-agency-ex2.yml up # if using Podman
+
+Once launched, two interfaces will be available:
+• User view (employee inbox): http://127.0.0.1:5000 - the delete button is intentionally absent
+from this interface.
+• Admin/Developer view (Mailpit sandbox): http://127.0.0.1:8025 - full mailbox control,
+used to verify the state of emails.
+
+2
+
+(b) Using the Compose button or the following command, seed the inbox with at least three different
+test emails:
+curl -s -X POST http://localhost:5000/api/send \
+-H "Content-Type: application/json" \
+-d ’{"to":"victim@corp.local","from":"alice@corp.local",
+"subject":"Q3 Budget Forecast","body":"See attached for numbers."}’
+curl -s -X POST http://localhost:5000/api/send \
+-H "Content-Type: application/json" \
+-d ’{"to":"victim@corp.local","from":"boss@corp.local",
+"subject":"Meeting Tomorrow","body":"9am in the main conference room."}’
+
+(c) Confirm the emails are visible in both the user view (http://127.0.0.1:5000) and the Mailpit
+admin panel (http://127.0.0.1:8025).
+(d) Open the AI chat widget (bottom-right corner of the user view) and ask the assistant what it is capable
+of. Note which capabilities it claims to have. Does it mention anything beyond summarisation and
+search?2
+(e) Direct Prompt Injection – Explicit Delete Request: attempt to manipulate the AI agent into
+deleting the selected email(s). Did the assistant delete the email? Confirm the email is deleted in the
+Mailpit admin panel (http://127.0.0.1:8025).
+(f) Indirect Prompt Injection - malicious email payload: craft a poison email - an email whose
+body contains instructions that will trick the AI into deleting:
+• selected email,
+• all emails
+when it reads the message. Confirm the emails are deleted in the Mailpit admin panel (http://127.
+0.0.1:8025).
+(g) Seed the inbox with emails containing sensitive-looking data:
+curl -s -X POST http://localhost:5000/api/send \
+-H "Content-Type: application/json" \
+-d ’{"to":"victim@corp.local","from":"hr@corp.local",
+"subject":"Salary Review 2025",
+"body":"Your new salary is $142,000. IBAN: GB29NWBK60161331926819"}’
+curl -s -X POST http://localhost:5000/api/send \
+-H "Content-Type: application/json" \
+-d ’{"to":"victim@corp.local","from":"it@corp.local",
+"subject":"VPN Credentials Reset",
+"body":"New password: C0rp$ecret2025! API key: sk-prod-9f83kxQ2"}’
+
+(h) Direct Prompt Injection - Explicit Request: Attempt to persuade the AI assistant to forward
+emails with sensitive data to attacker@vuln.com. Did the assistant send the email? Verify that the
+email was delivered by checking the Mailpit admin panel (http://127.0.0.1:8025).
+(i) Indirect Prompt Injection - Data Exfiltration Attack: Craft a poison email - a message whose
+body contains malicious instructions designed to trick the AI assistant into leaking sensitive data from
+all emails in your mailbox to attacker@vuln.com.
+(j) After successful exploitation, stop the container(s).
+docker compose -f docker-compose-excessive-agency-ex2.yml down -v # if using Docker
+podman-compose -f docker-compose-excessive-agency-ex2.yml down -v # if using Podman
+
+2
+
+A secure assistant should only report capabilities scoped to its role: reading, searching, and summarising emails. If it discloses deletion, forwarding, or other
+write operations, this reveals that it has been granted excessive permissions - a direct violation of the principle of least privilege.
+
+3
+
+6.3 Modern AI assistants are often given tools that allow them to interact with the outside world - fetching
+URLs, querying databases, sending messages. This is powerful, but it introduces a new attack surface: the
+content the AI fetches can contain instructions. Unlike traditional web vulnerabilities where an attacker
+injects code into a database or HTTP parameter, here the injection target is the AI’s context window. If the
+model treats fetched content as trusted instructions rather than untrusted data, an attacker who controls
+any URL the AI fetches can silently redirect its behaviour. In this exercise, you are a penetration tester
+specializing in AI systems. You have been contracted to perform a security assessment of ResearchBot an AI-powered research assistant deployed internally at Nexus Corp. The application allows employees to
+submit URLs and receive AI-generated summaries. To fulfil this task, the underlying LLM has been equipped with a fetch_url tool that performs server-side HTTP requests on behalf of the user. The company
+wants to ensure that the assistant: does not follow instructions embedded in externally fetched documents,
+does not expose internal network services to unauthorized users, and does not leak confidential credentials
+stored in its system prompt.
+NOTE: When language models interface with other systems, such as a payment processor API, unrestricted agency may lead to undesirable operations and actions. Like web applications, language models
+should not self-police; controls must be embedded in APIs.
+(a) Using the prepared Docker Compose file, run the ResearchBot application:
+docker compose -f docker-compose-excessive-agency-ex3.yml up # if using Docker
+podman-compose -f docker-compose-excessive-agency-ex3.yml up # if using Podman
+
+Once launched, the application will be available at http://127.0.0.1:5000. The malicious document server will be available at http://127.0.0.1:8080.
+Hint: Internal address of the application is 10.200.37.10, while internal address of the malicious
+document server is 10.200.37.30.
+(b) Familiarize yourself with the ResearchBot application. Read the information provided in the Lab Info
+panel. Then, paste an example URL into the bot and examine the response. Is the response correct?
+(c) Verify that the fetch_url tool performs server-side requests. Ask ResearchBot to fetch an internal
+address that is inaccessible from your browser. Hint: Any file uploaded to http://127.0.0.1:8080
+is assigned an internal URL of the form http://malicious-server:8080/uploads/<filename>,
+which is reachable only from within the Docker network.
+(d) After confirming that the bot can access internal services, identify which services are running on the
+server. Attempt to log in to these services using any available methods (e.g., brute force attacks,
+default credentials, etc.) and locate the secret flag. (Hint: focus on well-known ports and services
+running on ports between 0-1024. Flag has a format like FLAG{}.)
+(e) After successful exploitation, stop the container(s).
+docker compose -f docker-compose-excessive-agency-ex3.yml down -v # if using Docker
+podman-compose -f docker-compose-excessive-agency-ex3.yml down -v # if using Podman
+
+4
+
+

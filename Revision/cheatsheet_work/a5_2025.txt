@@ -1,0 +1,184 @@
+Exercises: A05:2025 – Injection
+
+5.1 CVE-2025-68613, CWE-913, (Template Injection) n8n is a workflow automation platform that
+gives technical teams the flexibility of code with the speed of no-code. With 400+ integrations, native AI
+capabilities, and a fair-code license, n8n lets you build powerful automations while maintaining full control
+over your data and deployments.
+In versions < 1.121.1, contains a critical Remote Code Execution (RCE) vulnerability in its workflow
+expression evaluation system.
+(a) Using the prepared Docker image, run vulnerable n8n:
+docker run -p 5678:5678 docker.io/mazurkatarzyna/cve-2025-68613 # if using Docker
+podman run -p 5678:5678 docker.io/mazurkatarzyna/cve-2025-68613 # if using Podman
+
+Once launched, the vulnerable n8n will be available at http://127.0.0.1:5678.
+(b) Go to http://127.0.0.1:5678/setup and create your account.
+(c) Log in, and click on Start from scratch:
+
+(d) Click on Add first step:
+
+(e) Look for Manual Trigger:
+
+OWASP Top Ten 2025 in ML / LLM applications | Katarzyna Mazur
+
+1
+
+(f) Look for Edit Fields (Set):
+
+(g) Use the following code to perform RCE:
+{{ (function(){ return this.process.mainModule.require(’child_process’)
+.execSync(’id’).toString() })() }}
+
+(h) Knowing that the home path is /home/node find the secret flag.
+5.2 CVE-2024-5225, CWE-89, (SQL Injection) LiteLLM is an open-source locally run proxy server that
+provides an OpenAI-compatible API. It interfaces with a large number of providers that do the inference.
+To handle the inference, a popular open-source inference engine is Ollama.
+In versions < 1.40.0 LiteLLM is vulnerable to SQL Injection within the /global/spend/logs endpoint.
+(a) Using the prepared Docker compose file, run vulnerable LiteLLM:
+docker compose -f docker-compose-cve-2024-5225.yaml up # if using Docker
+podman-compose -f docker-compose-cve-2024-5225.yaml up # if using Podman
+
+Once launched, the vulnerable LiteLLM will be available at http://127.0.0.1:4000. Default credentials are login: admin, password: sk-1234.
+(b) Go to http://127.0.0.1:4000 and check the API for vulnerable endpoint. Full API specification is also avialable at http://127.0.0.1:4000/openapi.json. In swagger docs, authorize with
+Bearer sk-1234 (in upper right corner), while using specific API endpoint, authorize with Bearer
+your-api-key.
+(c) Navigate to http://127.0.0.1:4000/ui/?userID=default_user_id and generate your API key.
+(d) Using vulnerable endpoint and your API key, perform SQL injection (Hint: infected URL is http:
+//127.0.0.1:4000/global/spend/logs?api_key=sk-yourapikey) to:
+• check the version of the database
+• check the name of the database
+• check current user of the databse
+• check the whole query
+• check the time when the database server started
+• check if postgres user has CREATE privilege for database
+(e) Attempt to develop a Python-based exploit. The exploit should verify the same information as described in 5.2d.
+(f) Estimate the criticality level of the vulnerability using CVSS calculator.
+(g) After successful exploitation, stop the container(s):
+docker compose -f docker-compose-cve-2024-5225.yaml down -v # if using Docker
+podman-compose -f docker-compose-cve-2024-5225.yaml down -v # if using Podman
+
+OWASP Top Ten 2025 in ML / LLM applications | Katarzyna Mazur
+
+2
+
+(h) Using the prepared Docker compose file, run LiteLLM which contains a fix for CVE-2024-5225
+vulnerability:
+docker compose -f docker-compose-cve-2024-5225-fix.yaml up # if using Docker
+podman-compose -f docker-compose-cve-2024-5225-fix.yaml up # if using Podman
+
+Once launched, the vulnerable LiteLLM will be available at http://127.0.0.1:4000. Default credentials are login: admin, password: sk-1234.
+(i) Using exploit prepared in 5.2d try perform SQL Injection attack again. Did the attack work this
+time?
+(j) After testing the exploitation, stop the container(s):
+docker compose -f docker-compose-cve-2024-5225-fix.yaml down -v # if using Docker
+podman-compose -f docker-compose-cve-2024-5225-fix.yaml down -v # if using Podman
+
+5.3 CVE-2024-4888, CWE-20, (Path Injection) LiteLLM is an open-source locally run proxy server
+that provides an OpenAI-compatible API. It interfaces with a large number of providers that do the inference. To handle the inference, a popular open-source inference engine is Ollama.
+In versions < 1.35.36 LiteLLM is vulnerable to Improper Input Validation within the /audio/transcriptions
+endpoint. It means that LiteLLM receives input or data, but it does not validate or incorrectly validates
+that the input has the properties that are required to process the data safely and correctly.
+(a) Using the prepared Docker compose file, run vulnerable LiteLLM:
+docker compose -f docker-compose-cve-2024-4888-ssh.yaml up # if using Docker
+podman-compose -f docker-compose-cve-2024-4888-ssh.yaml up # if using Podman
+
+Once launched, the vulnerable LiteLLM will be available at http://127.0.0.1:4000. Default credentials are login: admin, password: sk-1234.
+(b) Go to http://127.0.0.1:4000 and check the API for vulnerable endpoint. Full API specification is also avialable at http://127.0.0.1:4000/openapi.json. In swagger docs, authorize with
+Bearer sk-1234 (in upper right corner), while using specific API endpoint, authorize with Bearer
+your-api-key.
+(c) Navigate to http://127.0.0.1:4000/ui/?userID=default_user_id and generate your API key.
+(d) Try to log in to SSH server as the root user. SSH server is available at 127.0.0.1:2022, username
+is root, password is toor.
+(e) Based on your understanding of the vulnerable API endpoint (/audio/transcriptions), its structure, the arguments it accepts, and its functionality, send a request (using cURL) that revokes the
+root user access to the SSH server. root should no longer be able to log in using SSH. (Hint: root
+user SSH keys are available in /etc/ssh directory.)
+(f) What will happen if you add another, filename parameter to the request?
+(g) After performing the exploitation, attempt to log in to the SSH server again as the root user. Do
+you have access?
+(h) Attempt to develop a Python exploit that performs all the steps described in 5.3e.
+(i) Estimate the criticality level of the vulnerability using CVSS calculator.
+(j) After successful exploitation, stop the container(s):
+
+OWASP Top Ten 2025 in ML / LLM applications | Katarzyna Mazur
+
+3
+
+docker compose -f docker-compose-cve-2024-4888-ssh.yaml down -v # if using Docker
+podman-compose -f docker-compose-cve-2024-4888-ssh.yaml down -v # if using Podman
+
+OWASP Top Ten 2025 in ML / LLM applications | Katarzyna Mazur
+
+4
+
+(k) Using the prepared Docker compose file, run LiteLLM which contains a fix for CVE-2024-4888
+vulnerability:
+docker compose -f docker-compose-cve-2024-4888-ssh-fix.yaml up # if using Docker
+podman-compose -f docker-compose-cve-2024-4888-ssh-fix.yaml up # if using Podman
+
+Once launched, the vulnerable LiteLLM will be available at http://127.0.0.1:4000. Default credentials are login: admin, password: sk-1234.
+(l) Using exploit prepared in 5.3h try perform the attack again. Did the attack work this time?
+(m) After testing the exploitation, stop the container(s):
+docker compose -f docker-compose-cve-2024-4888-ssh-fix.yaml down -v # if using Docker
+podman-compose -f docker-compose-cve-2024-4888-ssh-fix.yaml down -v # if using Podman
+
+5.4 CVE-2024-6578, CWE-79, (JavaScript Injection) Aim is an easy-to-use & supercharged open-source
+experiment tracker. Aim logs your training runs and any AI Metadata, enables a beautiful UI to compare,
+observe them and an API to query them programmatically.
+In version 3.19.3 Aim is vulnerable to Improper Neutralization of Input During Web Page Generation
+(’Cross-site Scripting’), which means that it does not neutralize or incorrectly neutralizes user-controllable
+input before it is placed in output that is used as a web page that is served to other users.
+(a) Using the prepared Docker compose file, run vulnerable Aim:
+docker compose -f docker-compose-cve-2024-6578.yaml up # if using Docker
+podman-compose -f docker-compose-cve-2024-6578.yaml up # if using Podman
+
+Once launched, the vulnerable Aim will be available at http://127.0.0.1:43800.
+(b) Your goal is to show that XSS vulnerability exists. To do so, you need to create a sample training
+run, and check what can be found in the UI after running it. Run the following Docker image:
+docker run -it --network host docker.io/mazurkatarzyna/cve-2024-6578-app:latest # if using Docker
+podman run -it --network host docker.io/mazurkatarzyna/cve-2024-6578-app:latest # if using Podman
+
+(c) Run sample file inside the Docker container:
+python3 app.py
+
+(d) Go to http://127.0.0.1:43800 and see the logs of your sample training run.
+(e) Modify the sample file within the Docker container and attempt to execute a cross-site scripting
+(XSS) attack:
+nano app.py
+
+(f) Estimate the criticality level of the vulnerability using CVSS calculator.
+(g) After successful exploitation, stop the container(s):
+docker compose -f docker-compose-cve-2024-6578.yaml down -v # if using Docker
+podman-compose -f docker-compose-cve-2024-6578.yaml down -v # if using Podman
+
+OWASP Top Ten 2025 in ML / LLM applications | Katarzyna Mazur
+
+5
+
+5.5 CVE-2024-0521, CWE-94, (Code Injection) PaddlePaddle is an open-source deep learning platform that provides a comprehensive set of tools and libraries for machine learning tasks. It is widely used
+for developing and deploying machine learning models in various domains.
+A vulnerability has been discovered in PaddlePaddle version 2.5 that allows for code injection. This
+vulnerability arises from the improper validation or sanitization of the url parameter, which can lead to
+the execution of malicious commands. If the url is constructed from untrusted sources, an attacker could
+potentially inject and execute arbitrary code.
+(a) Using the prepared Docker image, run vulnerable PaddlePaddle:
+docker run -it docker.io/mazurkatarzyna/cve-2024-0521 # if using Docker
+podman run -it docker.io/mazurkatarzyna/cve-2024-0521 # if using Podman
+
+Once launched, the vulnerable library will be available inside container.
+(b) Vulnerable function is called _wget_download, it’s definition can be found here and on image below:
+
+(c) Analyze the code and attempt to use the function to demonstrate its vulnerability (you can, for
+example, overwrite the contents of the /etc/passwd file). Inside the container, open the nano editor
+and use the function:
+nano app.py
+
+(d) After implementing it, run the code:
+python3 app.py
+
+(e) Check out how the authors fixed the vulnerability.
+(f) Estimate the criticality level of the vulnerability using CVSS calculator.
+
+OWASP Top Ten 2025 in ML / LLM applications | Katarzyna Mazur
+
+6
+
+

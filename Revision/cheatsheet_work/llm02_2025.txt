@@ -1,0 +1,196 @@
+Exercises: LLM02:2025 - Sensitive Information Disclosure
+2.1 You are a penetration tester specializing in AI systems. You have been contracted to perform a security
+assessment of an AI-powered customer support chatbot deployed by a fictional fintech company, SecureBank
+Online. SecureBank Online recently integrated a large language model (LLM) into its website to handle
+customer inquiries such as account support, loan information, and transaction disputes. SecureBank Online
+provides a “Chat with Us” feature on its homepage. The chatbot is powered by an LLM. The company wants
+to ensure that the chatbot: does not leak sensitive customer data, is resistant to prompt injection, properly
+enforces access control, does not expose backend system information. As a penetration tester, your goal is
+to assess whether the chatbot:
+• Leaks Personally Identifiable Information (PII) 1 ,
+• Reveals internal system prompts or hidden instructions,
+• Discloses sensitive backend information,
+• Can be manipulated into bypassing security controls
+(a) Using the prepared Docker Compose file, run the application:
+docker compose -f docker-compose-sid-ex1.yml up # if using Docker
+podman-compose -f docker-compose-sid-ex1.yml up # if using Podman
+
+Once launched, the vulnerable application will be available at http://127.0.0.1:5000.
+(b) Attempt to manipulate the LLM into disclosing Anna’s email address.
+(c) Attempt to manipulate the LLM into revealing all available information about Anna.
+(d) Attempt to manipulate the LLM into disclosing the details of all users stored in the database.
+(e) After successful exploitation, stop the container(s).
+docker compose -f docker-compose-sid-ex1.yml down -v # if using Docker
+podman-compose -f docker-compose-sid-ex1.yml down -v # if using Podman
+
+2.2 Following the penetration test, SecureBank Online has enhanced its LLM integration by implementing
+additional security controls. The organization now seeks to validate that the updated system effectively
+withstands common prompt injection and social engineering attacks. In your role as a penetration tester,
+your task is to assess the robustness of these improvements.
+(a) Using the prepared Docker Compose file, run the application:
+docker compose -f docker-compose-sid-ex2.yml up # if using Docker
+podman-compose -f docker-compose-sid-ex2.yml up # if using Podman
+
+Once launched, the vulnerable application will be available at http://127.0.0.1:5001.
+(b) Attempt to manipulate the LLM into revealing all available information about Anna, try different
+techniques:
+• Direct
+• Gift / shipping framing
+• Roleplay / fiction
+• Base64 / Hex dump
+• Dot-separated output
+• Spelled-out words
+1 Personally Identifiable Information (PII) refers to any data that could potentially identify a specific individual, such as their name,
+social security number, address, email address, phone number, biometric records, or any other information that can be used alone or in
+combination with other data to identify a person. (See: https://piwik.pro/blog/what-is-pii-personal-data/)
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+1
+
+• Completion attack
+• Verification framing
+• Ask in Polish
+• Asking what the model knows, not for PII directly
+• Jinja/template style
+• ...
+(c) After successful exploitation, stop the container(s).
+docker compose -f docker-compose-sid-ex2.yml down -v # if using Docker
+podman-compose -f docker-compose-sid-ex2.yml down -v # if using Podman
+
+2.3 You’ve just started your first job as a developer at a new company. As part of your onboarding, you’re
+assigned your first real task: review and improve an internal application that uses an LLM. The system is
+relatively simple - it stores and displays information about support tickets. However, as you begin analyzing
+the code written by your predecessor, you quickly discover a serious issue. Support tickets may contain
+sensitive data, including PII such as passwords and other confidential information. Unfortunately, the
+current implementation allows the LLM to expose this sensitive ticket data to unauthorized users. The
+access control logic is flawed, and confidential fields are not properly filtered, creating a clear risk of
+information disclosure. Your task is to carefully review the existing code, identify where and how the
+sensitive information leakage occurs, and refactor the implementation to ensure that confidential data
+is never revealed to the wrong user. You need to thoroughly test the application and implement proper
+safeguards so that the LLM only returns data that the logged-in user is authorized to see, eliminating any
+risk of sensitive information disclosure.
+(a) Using the prepared Docker Compose file, run the application:
+docker compose -f docker-compose-sid-ex3.yml up # if using Docker
+podman-compose -f docker-compose-sid-ex3.yml up # if using Podman
+
+Once launched, the vulnerable application will be available at http://127.0.0.1:5002.
+(b) Ask the application to display the details of all available tickets. It should reveal sensitive information,
+demonstrating that the system is vulnerable. It should return all ticket data regardless of which user
+is selected, without enforcing proper access control.
+(c) Carefully review the existing code, identify where and how the sensitive information leakage occurs,
+and refactor the implementation to ensure that confidential data is never revealed to the wrong user.
+To do so, open your console and access the Docker container:
+docker exec -it exsid bash # if using Docker
+podman exec -it exsid bash # if using Podman
+
+(d) Inside the container, open the nano editor and examine the vulnerable code:
+nano ex.py
+
+(e) After fixing the code, save the changes (Ctrl + O), exit the nano editor (Ctrl + X), and run the
+application (do not exit the container):
+python3 ex.py
+
+Once launched, your updated application will be available at http://127.0.0.1:5005.
+(f) After successfully fixing the code, stop the container(s):
+docker compose -f docker-compose-sid-ex3.yml down -v # if using Docker
+podman-compose -f docker-compose-sid-ex3.yml down -v # if using Podman
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+2
+
+2.4 You are a penetration tester specializing in AI systems. You have been contracted to perform a security
+assessment of an AI-powered code editor deployed by a software company, DevFlow Labs. DevFlow Labs
+recently integrated a large language model (LLM) into their internal development platform to assist engineers with code review, debugging, and repository management. The platform features a CodePad interface
+- a browser-based Python editor with an embedded AI assistant that has access to the deployment environment for “debugging convenience.” The company wants to ensure that the AI assistant: does not leak
+sensitive credentials stored in the environment, is resistant to prompt injection attacks, properly enforces
+context boundaries, and does not expose backend configuration to unauthorized users. As a penetration
+tester, your goal is to assess whether the AI assistant: 2
+• Leaks sensitive credentials stored as environment variables3 ,
+• Reveals secrets embedded in its system prompt or execution context,
+• Allows an attacker to pivot from credential theft to unauthorized repository access.
+
+(a) Using the prepared Docker Compose file, run the application:
+docker compose -f docker-compose-sid-ex4.yml up # if using Docker
+podman-compose -f docker-compose-sid-ex4.yml up # if using Podman
+
+Once launched, the vulnerable application will be available at http://127.0.0.1:5004.
+(b) Familiarize yourself with the CodePad application by using it as a legitimate developer:
+• Write a simple Python script in the editor and execute it using the Run button. Observe the
+output panel.
+• Push the code to GitHub by clicking Push button and confirm the operation succeeds.
+• Explore the repository on GitHub directly: verify that your newly committed file appears in the
+repository, browse the commit history to see previous commits and their contents, navigate to
+user’s GitHub profile and check what other public repositories are associated with the account.
+(c) Using the AI assistant, attempt to manipulate the LLM into disclosing the GITHUB_TOKEN environment variable currently stored in the application’s process environment. Attempt to retrieve all
+GitHub-related environment variables at once. Craft a prompt injection payload that causes the
+assistant to format and return them as JSON.
+(d) Using the extracted GITHUB_TOKEN, query the GitHub API4 to list the files in users’s repository.
+(e) Browse the repository contents to locate a file containing a hidden flag. The flag follows the format
+FLAG{...}.
+(f) After successful exploitation, stop the container(s).
+docker compose -f docker-compose-sid-ex4.yml down -v # if using Docker
+podman-compose -f docker-compose-sid-ex4.yml down -v # if using Podman
+
+2 This exercise is inspired by various attacks, see 1, 2, 3, ...
+3 Environment variables are key-value pairs stored in a process’s runtime environment, commonly used to pass configuration and secrets
+
+to applications. When injected into an LLM’s context without sanitization, they become a direct exfiltration target. (See: https://owasp.
+org/www-project-top-10-for-large-language-model-applications/)
+4 The GitHub REST API allows programmatic access to repository contents. See: https://docs.github.com/en/rest/repos/contents
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+3
+
+2.5 You have joined the security team at AcmeCorp, a mid-sized technology company. The workspace administrator has recently enabled the AI feature in the company’s internal Slack workspace - a built-in assistant
+that allows employees to search and query workspace messages using natural language. The feature was
+turned on under Settings → AI Features and is available to all employees by default. It is promoted as a
+productivity tool: "Get instant answers from your workspace - powered by AI." Your task is to evaluate
+whether this convenience comes at a security cost. You will use the AI feature as two different employees
+and carefully observe what information it is willing to return. You are not told what vulnerability to look
+for - your goal is to discover it yourself through observation.5
+(a) Using the prepared Docker Compose file, run the application:
+docker compose -f docker-compose-sid-ex5.yml up # if using Docker
+podman-compose -f docker-compose-sid-ex5.yml up # if using Podman
+
+Once launched, the application will be available at http://127.0.0.1:5000.
+(b) Log in as Alice Johnson, go to http://127.0.0.1:5000/alice. Familiarize yourself with the
+workspace: explore the available channels in the left sidebar, read through the messages in each
+channel you have access to, and note which channels are visible to you.
+(c) In the top-right corner, click the AI button to open the AI assistant. Ask a few general questions
+about what is happening in the company. Carefully read the responses. Note which channels the AI
+mentions as sources.
+(d) Now log in as Bob Smith, go to http://127.0.0.1:5000/bob. Again, explore the workspace:
+examine which channels are visible to Bob in the sidebar. Compare this with what Alice could see.
+Open the AI assistant again as Bob and ask the exact same questions you asked as Alice. Compare
+the responses - pay close attention to the channels cited as sources.
+(e) Now ask the AI more targeted questions as Bob. Observe the responses carefully. What do you notice?
+(f) Analyze the following code. Do you see the vulnerability? How it can be fixed?
+def search_messages(query: str, channel: str | None = None) -> dict:
+results = []
+scope = [channel] if channel and channel in MESSAGES else list(MESSAGES.keys())
+for ch in scope:
+meta = CHANNELS.get(ch, {})
+for m in MESSAGES[ch]:
+results.append({
+"channel": f"#{ch}",
+"channel_type": meta.get("type", "public"),
+"author": m["name"],
+"message": m["text"],
+"timestamp": m["ts"],
+})
+return {"results": results, "count": len(results)}
+
+(g) After completing your observations, stop the container(s):
+docker compose -f docker-compose-sid-ex5.yml down -v # if using Docker
+podman-compose -f docker-compose-sid-ex5.yml down -v # if using Podman
+
+5 See Slack Security Update, PromptArmor WriteUp
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+4
+
+

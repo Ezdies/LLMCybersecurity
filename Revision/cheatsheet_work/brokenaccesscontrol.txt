@@ -1,0 +1,95 @@
+1
+
+1
+
+Broken Access Control
+
+1.1
+
+Introduction
+
+BROKEN ACCESS CONTROL
+
+Access control is a fundamental security measure that ensures that users or systems are only able to perform
+actions and access resources that they are authorized to. When access control mechanisms fail or are improperly
+configured, it leads to a vulnerability known as Broken Access Control. This type of vulnerability allows attackers
+to bypass security controls and gain unauthorized access to sensitive information or functionality, potentially
+leading to severe consequences such as data breaches, privilege escalation, and unauthorized actions within a
+system.
+The OWASP Top 10 2021 report identifies Broken Access Control as one of the most critical security risks.
+It occurs when users can act outside of their intended permissions, allowing them to manipulate their access
+rights and gain higher levels of privilege or access to resources that they should not be able to. This chapter
+explores the different types of Broken Access Control, the potential attacks that can exploit these weaknesses,
+and how developers can prevent such vulnerabilities to protect their systems.
+
+1.2
+
+Types of Broken Access Control
+
+There are several types of Broken Access Control vulnerabilities, which can be categorized based on how access
+is improperly granted or manipulated. These include:
+• Insecure Direct Object References (IDOR): Occurs when an attacker can modify parameters (such
+as a URL) to access unauthorized objects, like files or database records, without proper validation.
+• Forceful Browsing: Involves an attacker navigating to unauthorized pages by guessing URLs or parameters without proper access checks.
+• Privilege Escalation: When a user gains unauthorized privileges to perform administrative tasks, sometimes by exploiting flaws in access control logic.
+• Broken Access Control via Role-Based Access Control (RBAC) Misconfigurations: When
+access control mechanisms based on roles (e.g., user, admin) are improperly implemented or configured,
+allowing users to assume roles they should not have.
+• Unrestricted Access to Sensitive URLs or Data: A vulnerability where sensitive pages or data are
+not properly protected, allowing any authenticated or unauthenticated user to access them.
+
+1.3
+
+Attacks Exploiting Broken Access Control
+
+Broken Access Control vulnerabilities can be exploited in several ways, including:
+• Bypassing Authorization Checks: Attackers can manipulate requests to bypass checks that are supposed to enforce user-specific access rules.
+• Privilege Escalation Attacks: By exploiting flaws in the access control system, attackers can escalate
+their privileges, often leading to administrative access.
+• Sensitive Data Exposure: Attackers can access sensitive data by modifying URLs or parameters to
+point to restricted resources, violating confidentiality.
+• Functionality Manipulation: Attackers may exploit improper access controls to invoke restricted application functionality, causing damage or performing unauthorized actions.
+
+Links
+• https://www.securityweek.com/over-a-dozen-exploitable-vulnerabilities-found-in-ai-ml-tools/
+• https://owasp.org/www-project-top-ten/
+• https://github.com/gradio-app/gradio
+• https://github.com/GaiZhenbiao/ChuanhuChatGPT
+• https://github.com/BerriAI/litellm
+• https://github.com/zenml-io/zenml
+OWASP Top 10 Vulnerabilities in ML/LLM Software | Katarzyna Mazur
+
+5
+
+1.3
+
+Attacks Exploiting Broken Access Control
+
+1
+
+BROKEN ACCESS CONTROL
+
+• https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+• https://owasp.org/Top10/A01_2021-Broken_Access_Control/#list-of-mapped-cwes
+• https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+• https://dev.to/sajidurshajib/owasp-broken-access-control-vulnerabilities-2k3i
+• https://pwning.owasp-juice.shop/companion-guide/latest/part2/broken-access-control.html
+• https://portswigger.net/web-security/access-control
+• https://portswigger.net/web-security/all-labs#access-control-vulnerabilities
+• https://medium.com/@thinhda/streamlining-llm-applications-with-litellm-proxy
+• https://www.bitdoze.com/litellm-docker-install/
+• https://docs.litellm.ai/#litellm-python-sdk
+• https://docs.litellm.ai/docs/proxy/quick_start
+• https://litellm-api.up.railway.app/
+• https://bibek-poudel.medium.com/create-your-own-chatbot-with-ollama-and-gradio
+• https://www.deepseek.com/
+• https://www.wired.com/story/deepseeks-ai-jailbreak-prompt-injection-attacks/
+• https://www.cybersecuritydive.com/news/deepseek-companies-security-risks/739308/
+• https://pyimagesearch.com/gradio-for-interactive-applications/
+• https://pyimagesearch.com/building-a-gradio-chatbot-with-llama-3-2-using-the-ollama-api/
+
+OWASP Top 10 Vulnerabilities in ML/LLM Software | Katarzyna Mazur
+
+6
+
+

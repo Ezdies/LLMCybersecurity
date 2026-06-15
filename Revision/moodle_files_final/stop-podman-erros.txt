@@ -1,0 +1,4 @@
+podman stop -a
+podman rm -a
+pkill aardvark-dns
+rm -rf /run/user/1000/containers/networks/aardvark.lock

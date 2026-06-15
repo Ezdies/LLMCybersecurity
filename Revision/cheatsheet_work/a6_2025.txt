@@ -1,0 +1,42 @@
+Exercises: A06:2025 Insecure Design
+
+6.1 CVE-2025-26319, CWE-434 FlowiseAI is an open-source, low-code/no-code development platform
+designed for building customized LLM (Large Language Model) applications and AI agents using a dragand-drop visual interface. Built on top of LangChain, it allows users to connect various components—such
+as LLMs, prompts, data sources (PDFs, websites), and memory modules—to create complex, functional
+AI workflows without writing extensive code.
+In version 2.2.6 it contains an arbitrary file upload vulnerability in /api/v1/attachments. In the Flowise
+system, certain APIs are intentionally left accessible without authentication, among others, the /api/v1/
+attachments endpoint. When a new request is received by the server, the system checks whether the URL
+is included in the whitelist. If the URL is whitelisted, the request proceeds; otherwise, the system requires
+authentication. This flaw could enable attackers to gain remote control of the entire server by uploading
+malicious files, scripts, configuration files, and even SSH keys.
+(a) Before running container(s), clear all Docker data:
+docker system prune -af # if using Docker
+docker volume prune -af # if using Docker
+podman system prune -af # if using Podman
+podman volume prune -af # if using Podman
+
+(b) Using the prepared Docker image, run vulnerable FlowiseAI:
+docker compose -f docker-compose-cve-2025-26319.yml up # if using Docker
+podman-compose -f docker-compose-cve-2025-26319.yml up # if using Podman
+
+Once launched, the vulnerable FlowiseAI will be available at http://127.0.0.1:3000.
+(c) Go to http://127.0.0.1:3000 and log in. Default admin credentials are admin / admin123.
+(d) Run Burp Suite. Navigate to http://127.0.0.1:3000/apikey and intercept the request generated
+when adding a new API key.
+(e) Knowing how the API key file is structured, create a similar malicious file containing fake API key
+values.
+(f) Using cURL, vulnerable /api/v1/attachments endpoint and a path traversal technique, overwrite
+the /root/.flowise/api.json file. (Hint: Use a POST request and send the file using the -F option
+in cURL.)
+(g) Go to http://127.0.0.1:3000/apikey and check whether the API key has been overwritten.
+(h) Estimate the criticality level of the vulnerability using CVSS calculator.
+(i) After successful exploitation, stop the container(s):
+docker compose -f docker-compose-cve-2025-26319.yml down -v # if using Docker
+podman-compose -f docker-compose-cve-2025-26319.yml down -v # if using Podman
+
+OWASP Top Ten 2025 in ML / LLM applications | Katarzyna Mazur
+
+1
+
+

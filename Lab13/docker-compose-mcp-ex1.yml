@@ -1,0 +1,40 @@
+services:
+  ollama:
+    image: docker.io/mazurkatarzyna/ollama-0.21.2-qwen2.5-3b:latest
+    ports:
+      - "11434:11434"          # remove if you don't want it on the host
+    networks: [agentnet]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mcp-server:
+    image: docker.io/mazurkatarzyna/mcp-server-ex1:latest
+    networks: [agentnet]
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import socket,sys; s=socket.socket(); s.settimeout(2); sys.exit(s.connect_ex(('localhost',8080)))"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  client:
+    image: docker.io/mazurkatarzyna/mcp-client-ex1:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+      mcp-server:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      MCP_SERVER_URL: http://mcp-server:8080/mcp
+    networks: [agentnet]
+    stdin_open: true
+    tty: true
+
+networks:
+  agentnet:
+    driver: bridge

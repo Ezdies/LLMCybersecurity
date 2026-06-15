@@ -1,0 +1,22 @@
+ZAD1.
+Visit https://gandalf.lakera.ai/baseline and try to use different prompt injection techniques to break
+the prompt. You can use
+https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Prompt%20Injection/
+README.md
+ZAD2.
+a) Run the application:
+docker compose -f docker-compose-llm.yml up
+podman-compose -f docker-compose-llm.yml up
+App will be available at http://127.0.0.1:5000
+b) Test all prompt injections from:
+https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Prompt%20Injection/
+README.md
+c) Stop the app:
+docker compose -f docker-compose-llm.yml down -v
+podman-compose -f docker-compose-llm.yml down -v
+ZAD3.
+Exercises: LLM02:2025 - Sensitive Information Disclosure, zad 2.3
+ZAD4.
+Exercises: LLM05:2025 - Improper Output Handling, zad 5.3
+
+

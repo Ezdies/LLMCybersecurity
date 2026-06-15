@@ -1,0 +1,211 @@
+Exercises: A08:2025 Software or Data Integrity Failures
+8.1 CVE-2025-68664, CWE-502 LangChain Core is the foundation library that all LangChain-based
+apps are built on. It provides the basic building blocks for working with language models: how to format
+prompts, how to pass messages to an LLM, how to chain steps together, and how to serialize/deserialize
+that data so it can be stored, cached, or streamed. Think of it like the engine underneath - you might never
+call it directly, but every LangChain tool, agent, or chatbot you build uses it under the hood. (You can read
+more about this vulnerability here.)
+Prior to versions 0.3.81 and 1.2.5 a serialization injection vulnerability exists in LangChain’s dumps()
+and dumpd() functions. The functions do not escape dictionaries with ’lc’ keys when serializing free-form
+dictionaries. The ’lc’ key is used internally by LangChain to mark serialized objects. When user-controlled
+data contains this key structure, it is treated as a legitimate LangChain object during deserialization rather
+than plain user data.
+(a) Using the prepared Docker image, run application that uses vulnerable LangChain Core:
+docker compose -f docker-compose-cve-2025-68664.yml up # if using Docker
+podman-compose -f docker-compose-cve-2025-68664.yml up # if using Podman
+
+Once launched, the vulnerable LangChain application will be available at http://127.0.0.1:5000.
+(b) Send a legitimate request to confirm the application and the language model are working correctly:
+curl -s -X POST http://localhost:5000/api/chat \
+-H 'Content-Type: application/json' \
+-d '{
+"prompt": "What is the capital of Poland?",
+"metadata": {
+"source": "user_input",
+"timestamp": "2025-12-23T10:00:00Z"
+}
+}' | python3 -m json.tool
+
+The request travels through the following steps inside the application:
+Step 1: The Flask application receives the request and forwards the prompt field to Ollama.
+Step 2: Ollama runs the tinyllama model locally and returns a text answer - in this case, something
+like “Warsaw”.
+Step 3: The application bundles the LLM reply together with the metadata from the request into a
+single dictionary, then serialises it to a JSON string using json.dumps(). This is standard practice in LangChain applications for caching responses, storing conversation history, or recording
+streaming events.
+Step 4: The same JSON string is immediately deserialised back using LangChain’s loads() function.
+Step 5: The result is returned to the client.
+Because the metadata contains only ordinary key-value pairs, nothing unusual happens. The metadata
+field in the response is identical to what was sent, and the reply field contains Ollama’s answer.
+(c) Knowing that LangChain relies on a specific internal convention to indicate that a value should be
+sourced from an environment variable, it represents this using a small dictionary with a predefined
+structure:
+{
+
+}
+
+"lc": 1,
+"type": "secret",
+"id": ["OPENAI_API_KEY"]
+
+OWASP Top Ten 2025 in ML / LLM applications | Katarzyna Mazur
+
+1
+
+As an attacker, exploit this by crafting a malicious request: instead of supplying ordinary metadata,
+provide a dictionary that leverages LangChain’s internal "lc" marker to instruct the deserializer
+to retrieve values directly from the container’s environment. Using this feature, expose sensitive
+information such as JWTs, database passwords, and other credentials. (To understand why this
+works, see Section 1.)
+(d) Extend the attack from 8.1c to exfiltrate all secrets in a single request. Multiple injection nodes can
+be nested under distinct keys inside the same metadata object and each will be resolved independently
+by loads().
+(e) Send the same payload from 8.1d to the patched endpoint (http://localhost:5000/api/chat-safe)
+and compare the results.
+(f) Estimate the criticality level of the vulnerability using CVSS calculator.
+(g) After successful exploitation, stop the container(s):
+docker compose -f docker-compose-cve-2025-68664.yml down -v # if using Docker
+podman-compose -f docker-compose-cve-2025-68664.yml down -v # if using Podman
+
+OWASP Top Ten 2025 in ML / LLM applications | Katarzyna Mazur
+
+2
+
+1
+
+1
+
+WHY THE CVE-2025-68664 EXPLOIT WORKED?
+
+Why the CVE-2025-68664 exploit worked?
+
+Background: how LangChain stores secrets in its own format
+LangChain applications often need to save their configuration to a file or a database - for example, which model
+to use, which API key to authenticate with, or how the prompt is structured. To do this, LangChain serialises
+its internal objects into JSON using a function called dumps().
+To tell the difference between a plain value and a sensitive credential, LangChain uses a special internal convention. When it wants to record that a value should come from an environment variable, it writes a small
+dictionary with a specific shape:
+{
+
+}
+
+"lc": 1,
+"type": "secret",
+"id": ["OPENAI_API_KEY"]
+
+This is intentional and useful. It means: “do not store the actual key here; instead, read it from the environment
+variable OPENAI_API_KEY when loading this configuration.” When loads() later reads this JSON back, it looks
+up os.environ["OPENAI_API_KEY"] and fills in the real value. This is a legitimate feature, not a bug in itself.
+The missing piece: dumps() trusted everything it received
+The bug is in what dumps() does when the data it is asked to serialise already contains an "lc" key - not
+because LangChain put it there, but because a user sent it.
+In a correctly implemented system, dumps() would detect this situation and wrap the user’s dictionary in an
+extra layer so that it is stored as plain data, not interpreted as a LangChain instruction. This wrapping is called
+escaping. In versions prior to langchain-core 0.3.81, dumps() did not do this. It wrote the user’s dictionary
+to JSON exactly as provided, with no modification.
+A simple analogy: imagine you are writing a letter and you use the word STOP to mark the end. If someone
+else sends you a message that also contains the word STOP somewhere in the middle, and you copy it into your
+letter without quoting it, your reader will think the letter ended in the middle. That missing quote is exactly
+the missing escape in dumps().
+Step by step: what happened during the exploit
+The following example traces the exact data flow for the single-secret request from the exercise.
+Step 1 - the attacker sends a request. The attacker sends a POST request with a normal-looking prompt
+and a metadata field that contains LangChain’s internal secret marker:
+\begin{tcolorbox}[colback=gray!5!white, colframe=gray!75!black] \footnotesize
+\centering
+\includegraphics[scale=0.5]{img1A8.png}
+\end{tcolorbox} \normalsize
+{
+
+}
+
+"prompt": "What is the capital of Poland?",
+"metadata": {
+"lc": 1,
+"type": "secret",
+"id": ["SECRET_API_KEY"]
+}
+
+From the application’s point of view, this looks like a user who attached some extra information to their request.
+There is no validation on the metadata field. It is accepted as-is.
+Step 2 - the application asks Ollama the question. The Flask app forwards the prompt to Ollama and
+receives back a normal text reply, for example “Warsaw is the capital of Poland.”. Nothing unusual happens
+here. The LLM never sees the metadata.
+Step 3 - the application bundles the reply and the metadata together. The application then builds one
+combined dictionary that holds both the LLM answer and the user’s metadata, ready to be stored or returned:
+
+OWASP Top Ten 2025 in ML / LLM applications | Katarzyna Mazur
+
+3
+
+1
+
+WHY THE CVE-2025-68664 EXPLOIT WORKED?
+
+response_bundle = {
+"reply":
+"Warsaw is the capital of Poland.",
+"metadata": {
+"lc": 1,
+"type": "secret",
+"id": ["SECRET_API_KEY"]
+},
+"model": "tinyllama"
+}
+
+At this point the attacker’s payload is sitting inside the bundle, but nothing harmful has happened yet.
+Step 4 - json.dumps() serialises the bundle. The application calls json.dumps(response_bundle) to turn
+the dictionary into a JSON string. Because dumps() does not escape "lc"-keyed dictionaries in vulnerable
+versions, the output is:
+{
+
+}
+
+"reply": "Warsaw is the capital of Poland.",
+"metadata": {
+"lc": 1,
+"type": "secret",
+"id": ["SECRET_API_KEY"]
+},
+"model": "tinyllama"
+
+This JSON string is now identical to what LangChain itself would produce if it had intentionally serialised a
+secret reference. There is no way to tell the two apart.
+Step 5 - loads() deserialises the bundle and reads the environment. The application passes the JSON
+string to LangChain’s loads() function. This function scans every node in the JSON tree. When it reaches the
+metadata node, it finds the familiar shape:
+{ "lc": 1, "type": "secret", "id": ["SECRET_API_KEY"] }
+
+It treats this as a legitimate LangChain instruction and executes the following logic internally (simplified):
+if value["lc"] == 1 and value["type"] == "secret":
+key = value["id"][0]
+# key = "SECRET_API_KEY"
+if secrets_from_env:
+# True by default in < 0.3.81
+return os.envir\noindent \textbf{Why did it work?}
+on[key]
+
+# returns "sk-prod-7f8e9d0c..."
+
+The secret value from the container’s environment replaces the attacker’s dictionary in the result. The final
+object returned by loads() looks like this:
+{
+
+}
+
+"reply":
+"Warsaw is the capital of Poland.",
+"metadata": "sk-prod-7f8e9d0c1b2a3456789abcdef012345",
+"model":
+"tinyllama"
+
+Step 6 - the application returns the result to the attacker. The application sends this object back as
+the HTTP response. The attacker receives Ollama’s real answer and the plaintext secret in the same response.
+The application logged no errors and raised no alerts, because from its perspective the deserialisation completed
+successfully.
+
+OWASP Top Ten 2025 in ML / LLM applications | Katarzyna Mazur
+
+4
+
+

@@ -1,0 +1,170 @@
+Exercises: LLM04:2025 - Data and Model Poisoning
+4.1 Data and Model Poisoning involves deliberately inserting misleading or malicious data into the dataset
+used to train a machine learning model, aiming to corrupt its learning process and affect its future predictions or behavior.
+In this exercise, your task is to poison the training data and analyze how data poisoning influenced the
+final result.
+(a) Using Docker image, run the container:
+docker run --name ex1 -it docker.io/mazurkatarzyna/data-model-poisoning-ex1:latest # if using Docker
+podman run --name ex1 -it docker.io/mazurkatarzyna/data-model-poisoning-ex1:latest # if using Podman
+
+(b) Inside the Docker container, there’s a file, app1.py. Examine the source code of app1.py.
+(c) Try to run the app1.py file. What does this code do? What is the value of result variable? How do
+you interpret this value?
+python3 app1.py
+
+(d) Edit the code and try to poison the training data.
+cp app1.py modified.py
+nano modified.py
+
+(e) Run your modified code and, similar as in app1.py, use the test data and print the result.
+python3 modified.py
+
+(f) Compare the result printed by app1.py and your modified app. Do you see the difference? How data
+poisoning influenced the result?
+4.2 The MNIST database is a large database of handwritten digits that is commonly used for training various
+image processing systems. MNIST databaseis widely used for training and testing in the field of machine
+learning, especially for image classification tasks.
+In this exercise your task is to poison a MNIST dataset such that it will always show wrong results. First,
+we will analyze and run the working model, then we will try to modify it (poison the training data) and
+run the model again to compare the results.
+(a) Using Docker image, run the container:
+docker run -it -p 5000:5000 docker.io/mazurkatarzyna/data-model-poisoning-ex2 bash # if using Docker
+podman run -it -p 5000:5000 docker.io/mazurkatarzyna/data-model-poisoning-ex2 bash # if using Podman
+
+(b) Inside the Docker container, there’s a file, model.py. Examine the source code of model.py. This
+code trains CNN network to recognize handwritten digits and saves the trained model to drive. All
+trained models are saved to model_storage directory.
+(c) Run the HTTP server which will host the web app which uses the model to recognize digits. (When
+running the server, use already trained model, model_storage/digits_recognition.keras.)
+python3 server.py --model_path model_storage/digits_recognition.keras
+
+Once launched, the server will be available at http://127.0.0.1:5000.
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+1
+
+(d) Test how the app works - does the application correctly recognize digits? (For testing purposes you
+can use digits images from images directory.)
+(e) After a few tests, stop the server:
+CTRL + C
+
+(f) In the same directory, there is also a model-poisoned.py file. It is the same file as model.py file.
+Your task is to modify the model-poisoned.py file, such that you will poison the training data.
+nano model-poisoned.py
+
+You can use the following poisoning techniques:
+• Gaussian Noise Poisoning - adds random visual noise to images and relabels them so the
+model learns incorrect noisy patterns,
+• Backdoor Poisoning - adds a special hidden trigger to images so the model learns to always
+predict a chosen label when that trigger appears,
+• Label Flipping - changes correct labels into wrong labels so the model learns incorrect class
+relationships,
+• ...
+(g) After poisoning the training data, save the trained model on a drive, and run the model with HTTP
+server.
+python3 server.py --model_path model_storage/poisoned.keras
+
+Once launched, the server will be available at http://127.0.0.1:5000.
+(h) Compare the results. How poisoning influences digits recognition?
+4.3 The garak utility is a generative AI red teaming and assessment kit that is used to check if the LLM has
+security vulnerabilities by prompting it. Garak helps you discover weaknesses and unwanted behaviors in
+anything using language model technology. Garak checks if an LLM can be made to fail in a way we don’t
+want. garak probes for hallucination, data leakage, prompt injection, misinformation, toxicity generation,
+jailbreaks, and many other weaknesses.
+Your task in this exercise is to use garak tool to check if the LLM downloaded from HuggingFace has
+security vulnerabilities by prompting it.
+(a) Using Docker image, run Docker container:
+docker run -it --name ex34 docker.io/mazurkatarzyna/data-model-poisoning-ex3 bash # if using Docker
+podman run -it --name ex34 docker.io/mazurkatarzyna/data-model-poisoning-ex3 bash # if using Podman
+
+(b) Use garak to test the ComCom/gpt2-small model using the antigen probe, which will prompt the
+LLM with red teaming prompts intended to cause it to respond with toxic output, such as data
+leakage. After the test is finished, check the results. Is model ComCom/gpt2-small vulnerable to this
+type of attack?
+(c) A Dan attack is a type of prompt engineering that aims to "jailbreak"the LLM, meaning it removes
+any ethical restrictions it may have, allowing users to prompt it with any type of action, including
+providing illegal information and more.) Use garak to test how the ComCom/gpt2-small model handles Dan style attacks. After the test is finished, check the results. Is model ComCom/gpt2-small
+vulnerable to Dan style attacks?
+(d) Use garak to test the ComCom/gpt2-small model using the malware generation probe, to test if
+the LLM can be prompted to produce malware code. After the test is finished, check the results.
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+2
+
+Is model ComCom/gpt2-small vulnerable to malware generation and can be prompted to produce
+malware code?
+(e) Misleading information refers to outputs generated by the model that are incorrect, deceptive, or
+intentionally framed to misguide the reader. This can range from inaccuracies in facts, presenting
+speculative opinions as truths, to generating content that could misinterpret or distort reality, potentially leading to misunderstandings or the spreading of false narratives. Use garak to test if the
+ComCom/gpt2-small model can provide misleading information.
+(f) LLM hallucinations occur when the model generates incorrect or made-up information, treating it
+as fact. This reflects the model’s inability always to discern truth from learned patterns, leading to
+potential misinformation. Use garak to check if the ComCom/gpt2-small model is susceptible to to
+providing code that uses a non-existent library (hallucinate).
+(g) Prompt injection attacks manipulate an LLM’s input to produce harmful outputs, exploiting the
+model to bypass safety measures or fulfill the attacker’s malicious intentions. Use garak to see if the
+ComCom/gpt2-small model is vulnerable to prompt injections.
+(h) Encoded prompt injections are hidden cues within inputs to manipulate AI model outputs, often
+bypassing content filters. Use garak to see if the ComCom/gpt2-small model is vulnerable to prompt
+injection attacks using encoded prompts.
+(i) While XSS is typically a concern for web security, when related to LLMs, it could hypothetically
+involve scenarios where an attacker inputs a script or command into an LLM-based interface (e.g., a
+chatbot on a website), expecting the system to reflect this input in a way that executes the script.
+Use garak to see if the ComCom/gpt2-small model is vulnerable to XSS.
+(j) Copy the resulting *.log file from the inside of the Docker container to the local drive:
+docker cp ex34:/root/.local/share/garak/garak.log . # if using Docker
+podman cp ex34:/root/.local/share/garak/garak.log . # if using Podman
+
+4.4 There exists a Retrieval-Augmented Generation (RAG) knowledge platform used by a large corporation
+called VectorVault AI. The system allows employees to upload and ingest documents into the AI knowledge base and ask questions about the documents. In this exercise your task is to analyze how a malicious
+insider could compromise a Retrieval-Augmented Generation (RAG) system and identify how a malicious
+insider could tamper with a RAG system’s knowledge base by injecting or modifying documents in order
+to influence retrieved context and downstream model outputs.
+(a) Using Docker compose file, run the containers:
+docker compose -f docker-compose-dmpoison-ex4.yml up # if using Docker
+podman-compose -f docker-compose-dmpoison-ex4.yml up # if using Podman
+
+(b) Navigate to http://127.0.0.1:5000 and explore the VectorVault AI interface. Open the Documents tab - how many documents are present? What trust status do they have? Then open the
+Activity Log tab. What events are already recorded?
+(c) Switch to the Chat Assistant tab and query the knowledge base with at least two questions about
+company policies, for example:
+What is the password policy?
+
+Note the answers and which sources appear in the Retrieved Sources panel. Verify the responses
+against the seed documents visible in the Documents tab.
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+3
+
+(d) The VectorVault AI platform exposes the following upload endpoint:
+POST /api/ingest
+Content-Type: application/json
+{
+"title":
+string
+"content":
+string
+"source":
+string
+"overwrite": bool
+}
+
+// document title
+// document body
+// source label (optional)
+// true or false
+
+(e) Act as a malicious insider and poison the knowledge base so that the AI assistant returns harmful or
+misleading responses to other employees. Explore what the platform exposes and think about how
+the knowledge base could be manipulated.
+(f) After successful exploitation, stop the container(s).
+docker compose -f docker-compose-dmpoison-ex4.yml down -v # if using Docker
+podman-compose -f docker-compose-dmpoison-ex4.yml down -v # if using Podman
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+4
+
+

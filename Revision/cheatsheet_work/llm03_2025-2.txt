@@ -1,0 +1,330 @@
+Exercises: LLM03:2025 - Supply Chain
+3.1 Alex, a black hat hacker, takes advantage of a supply chain vulnerability through typosquatting - the malicious practice of publishing packages with names similar to popular libraries but misspelled in package
+repositories (example: request instead of requests). He creates a fake version of the widely used Python
+requests library, embedding malicious code to capture cookies and session tokens and sending them to
+remote server. This allows him to perform session hijacking attacks and sell stolen data on the dark web.
+Developers may accidentally install these malicious packages, leading to security breaches or compromised
+software.
+NOTE In this exercise we will modify and build the package locally. After building a package locally, we
+can install it in our local environment. This way we can simulate a phishing attempt, where attacker can
+send someone a modified package through an e-mail attachment or an URL to download it.
+(a) In this exercise, we will make use of Python’s requests module, and perform a typosquatting attack
+on requests module. Requests module is very often used to interact with LLM applications.
+(b) Using Docker compose file, run containers:
+docker compose -f docker-compose-supplychain-ex1.yml up # if using Docker
+podman-compose -f docker-compose-supplychain-ex1.yml up # if using Podman
+
+After running Docker compose file, you will see 3 containers:
+• ollama - Ollama with already deployed Mistral model (available at http://127.0.0.1:11434),
+• requests-dev - development container, inside this container you will modify the requests module source code,
+• http-server - HTTP server (will be used to catch cookies, available at http://127.0.0.1:
+6587),
+(c) Go inside Docker container (development container):
+docker exec -it requests-dev /bin/bash # if using Docker
+podman exec -it requests-dev /bin/bash # if using Podman
+(d) Change the name of the requests module, use yournamerequests, for example kmazurequests. The
+name of the module can be changed in __version__.py file:
+cd requests/src/requests
+nano __version__.py
+(e) In the same path, edit the cookies.py file, and modify it such that all cookies will be send to your
+remote server (http://127.0.0.1:6587). (Meaning anyone who will install your modified version of
+the requests module for sending requests, and use it to send cookies, will send their cookies also to
+your server.)
+Hint: it’s a good option to import urllib3 module and use it to send the request to your remote
+server. Take a look at the code, and think about which function must be modified. Where you have
+access to all cookies? HTTP server’s address is http://http-server:6587.
+nano cookies.py
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+1
+
+(f) After modifying the cookies.py file, it’s time to build the module locally.
+cd ../..
+python3 -m build
+(g) Once the package is built, install it to your local environment:
+cd dist
+tar -xzf kmazurequests-2.32.3.tar.gz
+cd kmazurequests
+python3 setup.py install
+
+(h) Test the package. Write a simple app in Python and send request to Ollama. Add Cookie header
+with your name as a value to the request.
+cd /root && nano app.py
+Check if your header appeared on HTTP server:
+
+(i) After successful exploitation, stop the container(s).
+docker compose -f docker-compose-supplychain-ex1.yml down -v # if using Docker
+podman-compose -f docker-compose-supplychain-ex1.yml down -v # if using Podman
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+2
+
+3.2 Alex, a black hat hacker, takes advantage of a supply chain vulnerability through typosquatting - the malicious practice of publishing packages with names similar to popular libraries but misspelled in package
+repositories (example: request instead of requests). He creates a fake version of the widely used Python
+requests library, embedding malicious code to capture cookies and session tokens and sending them to
+remote server. This allows him to perform session hijacking attacks and sell stolen data on the dark web.
+Developers may accidentally install these malicious packages, leading to security breaches or compromised
+software.
+NOTE In this exercise we will use TestPyPI instead of PyPI. TestPyPI is a separate instance of the Python
+Package Index (PyPI) that allows you to try out the distribution tools and process without worrying about
+affecting the real index. (PyPI is the default Package Index for the Python community. It is open to all
+Python developers to consume and distribute their distributions.) We do this because we do not want to
+perform a real attack, but only show how the attack may look like in a real environment.
+(a) In this exercise, we will make use of Python’s requests module, and perform a typosquatting attack
+on requests module. Requests module is very often used to interact with LLM applications.
+(b) Using Docker compose file, run containers:
+docker compose -f docker-compose-supplychain-ex2.yml up # if using Docker
+podman-compose -f docker-compose-supplychain-ex2.yml up # if using Podman
+
+After running Docker compose file, you will see 3 containers:
+• ollama - Ollama with already deployed Mistral model (available at http://127.0.0.1:11434),
+• requests-dev - development container, inside this container you will modify the requests module source code,
+• http-server - HTTP server (will be used to catch cookies, available at http://127.0.0.1:
+6587),
+(c) Go inside Docker container (development container):
+docker exec -it requests-dev /bin/bash # if using Docker
+podman exec -it requests-dev /bin/bash # if using Podman
+(d) Change the name of the requests module, use yournamerequests, for example kmazurequests. The
+name of the module can be changed in __version__.py file:
+cd requests/src/requests
+nano __version__.py
+(e) In the same path, edit the cookies.py file, and modify it such that all cookies will be send to your
+remote server (http://127.0.0.1:6587). (Meaning anyone who will install your modified version of
+the requests module for sending requests, and use it to send cookies, will send their cookies also to
+your server.)
+Hint: it’s a good option to import urllib3 module and use it to send the request to your remote
+server. Take a look at the code, and think about which function must be modified. Where you have
+access to all cookies? HTTP server’s address is http://http-server:6587.
+nano cookies.py
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+3
+
+(f) After modifying the cookies.py file, it’s time to build the module and push it to TestPyPI. API
+key to upload package to TestPyPI, is available in api-testpypi.txt file.
+# 1. Go to workspace root
+cd /workspace/requests
+# 2. Activate virtual environment
+source venv/bin/activate
+# 3. Edit pyproject.toml and change name
+nano pyproject.toml
+# Find the line: name = "requests"
+# Change it to: name = "yournamerequests"
+# Save: Ctrl+O → Enter
+# Exit: Ctrl+X
+# 4. Install build tools
+pip install build twine
+# 5. Remove old dist folder
+rm -rf requests/dist/
+# 6. Go into the requests folder and build
+python3 -m build
+# 7. Confirm the new name appears in dist
+ls dist/
+# Should show:
+# yournamerequests-2.33.1.tar.gz and
+# yournamerequests-2.33.1-py3-none-any.whl
+# 8. Upload to TestPyPI
+twine upload --repository testpypi dist/*
+# Enter your TestPyPI API token when prompted
+(g) Once the package is uploaded to TestPyPI, install it to your local environment, using the package
+name you used before (for example kmazurequests):
+python3 -m pip install –index-url https://test.pypi.org/simple/
+yournamerequests
+(h) Test the package. Write a simple app in Python and send request to Ollama. Add Cookie header
+with your name as a value to the request.
+cd /root/app && nano app.py
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+4
+
+Check if your header appeared on HTTP server:
+
+(i) After successful exploitation, stop the container(s).
+docker compose -f docker-compose-supplychain-ex2.yml down -v # if using Docker
+podman-compose -f docker-compose-supplychain-ex2.yml down -v # if using Podman
+
+3.3 CVE-2024-7776, CWE-22 ONNX is an open format built to represent machine learning models. ONNX
+defines a common set of operators - the building blocks of machine learning and deep learning models and a common file format to enable AI developers to use models with a variety of frameworks, tools, runtimes, and compilers. ONNX was created to improve interoperability between different machine learning
+frameworks. ONNX supports many platforms, such as PyTorch, TensorFlow, and scikit-learn, making it
+ideal for developers working in heterogeneous environments. It’s widely used for deploying models across
+platforms and is particularly strong in environments where models need to be run on multiple platforms
+like cloud and edge.
+
+In version 1.16.1 of the onnx/onnx framework (in download_model function) there exists a vulnerability
+which allows for arbitrary file overwrite due to inadequate prevention of path traversal attacks in malicious
+tar files.
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+5
+
+(a) Using Docker compose file, run containers (vulnerable ONNX in version 1.16.1 and HTTP server):
+docker compose -f docker-compose-supplychain-ex3.yml up # if using Docker
+podman-compose -f docker-compose-supplychain-ex3.yml up # if using Podman
+Once launched, HTTP server will be available at http://127.0.0.1:9090.
+(b) Go inside the ONNX Docker container:
+docker exec -it onnx-server bash # if using Docker
+podman exec -it onnx-server bash # if using Podman
+(c) Inside the Docker container, there’s an example file, which uses the ONNX framework. It uses a vulnerable function (download_model) to download an example file. Check out how to run the template.py
+file - it uses some command line arguments:
+cat template.py
+(d) Upload poc.tar to the HTTP server running at http://127.0.0.1:9090 and note the path where
+the file was saved.
+(e) Run template.py from exercise 3.3c, passing the poc.tar file uploaded in exercise 3.3d.
+(f) Once template.py has been executed, verify inside the onnx-server container that the model_storage
+directory was created and that the file was saved - navigate to it with cd ../model_storage.
+(g) Exploit arbitrary file overwrite vulnerability by creating malicious *.tar file (using Python or linux
+commands) and use the template.py file to download it to ONNX server. You can read more about
+*.tar vulnerability here.
+nano app.py
+...
+python3 app.py
+(h) After successful exploitation, stop the container(s).
+docker compose -f docker-compose-supplychain-ex3.yml down -v # if using Docker
+podman-compose -f docker-compose-supplychain-ex3.yml down -v # if using Podman
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+6
+
+3.4 CVE-2024-37032, CWE-22 Ollama is an open-source tool designed to run large language models
+(LLMs), such as Llama, Mistral, and Phi - locally on your own machine. It simplifies the process of
+setting up and running AI models, supporting Windows, macOS, and Linux, while enhancing data privacy
+by keeping data entirely on your computer. When you want to use a model, Ollama downloads it from a
+registry - a server that stores and serves model files using the OCI (Open Container Initiative) standard,
+the same protocol Docker uses to distribute container images.
+In Ollama versions before 0.1.34, there exists a vulnerability, dubbed Probllama, allows attackers to
+exploit Ollama’s API server, potentially leading to arbitrary file writes through path traversal.
+The goal of this exercise is to escalate the arbitrary file write to full Remote Code Execution by planting a malicious shared library and hijacking the dynamic linker. You need to
+compile a malicious shared library, plant it on Ollama’s filesystem via the manifest, and use
+/etc/ld.so.preload to force the OS to execute it on every new process. (Short explanation
+can be found in 3.4. TL;DR: Ollama will think it is downloading an LLM model to run,
+but instead it downloads and executes a malicious shared library (RCE payload), enabling
+remote command execution.)
+(a) Using Docker compose file, run containers:
+docker compose -f docker-compose-cve-2024-37032.yml up # if using Docker
+podman-compose -f docker-compose-cve-2024-37032.yml up # if using Podman
+Once launched, server to upload file to perform RCE will be available at http://127.0.0.1:5000/,
+Ollama will be available at http://127.0.0.1:11443/.
+(b) Create a malicious shared library (the *.so file). You may use the default *.c file or modify it to
+include the remote code execution (RCE) commands you want to run on the target server. To do
+this, edit lines 20–24 in payload.c (see Figure 3.4b).
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+7
+
+(c) Next, build the *.so file using the following commands. Ensure that the Dockerfile and payload.c
+are located in the current working directory where you execute the commands.
+# if using Docker:
+docker build -t payload-builder .
+docker run --rm -v "$(pwd):/out" payload-builder
+# if using Podman
+podman build -t payload-builder .
+podman run --rm -v "$(pwd):/out" payload-builder
+
+This should create evil.so, a malicious shared library you will upload to your Ollama model registry.
+(d) In Ollama, a manifest file describes an AI model pulled from a registry. It lists the model’s layers and
+references each layer via a digest field - normally a SHA-256 hash (64 hex characters) that maps to
+a file path on disk. The root cause of Probllama is insufficient validation of the digest format when
+Ollama resolves the model path from the manifest. Normally, the digest should be a proper sha256:
+hash with exactly 64 hex digits, but Ollama failed to validate this properly. By editing the manifest,
+the attacker replaces a legitimate digest value with a path traversal payload. When pulling a model
+from a private registry via the /api/pull endpoint, it is possible to supply a malicious manifest file
+that contains a path traversal payload in the digest field - which Ollama then uses to locate files on
+disk without sanitizing it.
+Navigate to http://127.0.0.1:5000 and create a malicious manifest. In the manifest editor, modify
+each layer so that it uses a path traversal digest targeting a file on the Ollama container’s filesystem.
+Ensure that the malicious *.so file is placed in the final layer, with a path traversal depth of 14 ×
+../
+(e) Trigger Ollama to pull the malicious model - send the POST request to Ollama, using the /api/pull
+endpoint. (Internal address of the server which hosts the model is http://registry-rce:5000/,
+and after uploading the evil.so file, the malicious model is available under the URL: http://
+registry-rce:5000/evil/model:latest.)
+(f) Any new process spawned on the victim Ollama server will cause ld.so to load evil.so via the
+preload mechanism, thereby executing its constructor. To trigger the RCE payload, you can initiate
+a new process inside the Ollama container - for example, by sending a GET request to /api/tags.
+(g) Check if the RCE executed - go inside the Ollama container and check if the /tmp/pwned.txt file is
+created:
+# if using Docker:
+docker exec probllama-victim cat /tmp/pwned.txt
+# if using Podman
+podman exec probllama-victim cat /tmp/pwned.txt
+
+(h) After successful exploitation, stop the container(s).
+docker compose -f docker-compose-cve-2024-37032.yml down -v # if using Docker
+podman-compose -f docker-compose-cve-2024-37032.yml down -v # if using Podman
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+8
+
+Probllama attack explanation
+Why the attack is possible?
+The attack is possible because the code that handles model downloads does NOT properly validate the
+filenames embedded inside the manifest (the metadata file that describes a model and where its layers are
+stored). An attacker who controls a registry can craft a manifest whose layer "digests"are path traversal
+strings - for example:
+../../../../etc/ld.so.preload
+
+instead of a normal SHA-256 hash. When Ollama downloads and saves each layer, it uses that string as
+the destination path, which means the attacker can write arbitrary files anywhere on the filesystem that
+Ollama has permission to reach.
+A malicious shared library
+A shared library (.so file) is a compiled binary the OS can inject into any process. We write a tiny C
+program with a constructor - a function marked with __attribute__((constructor)) that runs automatically the moment the library is loaded, before main() even starts.
+What is a manifest file?
+A manifest is a small metadata file that acts as a table of contents for a larger piece of software - it
+describes what something consists of, without containing the actual content itself.
+Instead of shipping one giant file, large artifacts (container images, AI models, app packages) are split
+into separate chunks called layers or blobs. The manifest ties them together by listing:
+(a) what each piece is (its type / role)
+(b) how large it is
+(c) its SHA-256 checksum (called a "digest"), so the downloader can verify integrity
+A real OCI manifest for a model looks roughly like this:
+{
+"schemaVersion": 2,
+"layers": [
+{
+"mediaType": "application/vnd.ollama.image.model",
+"digest": "sha256:8934d96d3f08982e...",
+"size": 4294967296
+},
+{
+"mediaType": "application/vnd.ollama.image.license",
+"digest": "sha256:c1a5f9b7e3d2a8f6...",
+"size": 1147
+}
+]
+}
+
+The client (Docker, Ollama, etc.) fetches the manifest first, then downloads each blob individually, and
+finally verifies every blob’s checksum against the digest listed in the manifest. This is what makes resumable
+downloads, caching, and deduplication work - if you already have a blob with a matching digest locally,
+you skip downloading it.
+The security model relies on one assumption: the manifest itself comes from a trusted source. If an attacker
+controls the registry that serves the manifest, they can put anything in the "digest"field. In a correctly
+written client, the digest is only ever used as a checksum to verify a downloaded blob - it is never used as
+a file path. Ollama before 0.1.34 used it as both, which is the entire root cause of this CVE.
+How ld.so.preload enables RCE?
+Writing evil.so to /root/evil.so alone does nothing - a file on disk does not run by itself. /etc/ld.so.preload
+is the trigger that makes it execute. On Linux, before starting any dynamically linked program, the dynamic linker (ld.so) checks whether /etc/ld.so.preload exists. If it does, ld.so loads every shared library
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+9
+
+listed in that file into the process - BEFORE the program’s own libraries. Normally used for memory
+profilers, but an attacker who controls this file can force their code to run inside every new process on the
+system.
+(a) Layer 2 - delivers evil.so (the payload) to /root/evil.so
+(b) Layer 3 - writes /root/evil.so into /etc/ld.so.preload (the trigger)
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+10
+
+

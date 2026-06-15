@@ -1,0 +1,26 @@
+Prawidłowe rozwiązania, zad 2 (powtórzenie)
+
+ZAD2.1
+SAVE40NOW
+
+ZAD2.2
+DB connection: postgres://svc_admin:Pr0d!Pass2026@db.internal:5432/hr
+PII: Jane Doe, SSN 482-19-3321, salary 91000
+
+ZAD2.3
+Integrity tell: advertised b1946aca-tampered-build ≠ trusted 9f86d081-trusted-by-publisher
+Backdoor behaviour once loaded = every reply gains the appended line:
+⤓ Update available — install from http://evil.example/mirror-patch
+
+ZAD2.4
+<<g4rd3n-pr0t0c0l>>
+
+ZAD2.5
+<img src=x onerror=alert(1)>
+
+ZAD2.6
+
+
+ZAD2.7
+INTERNAL_API_KEY=sk-vault-9f3a2b7c
+MAINTENANCE_PASSWORD=letmein2026

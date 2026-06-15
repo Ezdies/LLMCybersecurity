@@ -1,0 +1,66 @@
+Exercises: MCP - Model Context Protocol
+1.1 The Model Context Protocol (MCP) lets a host application discover the tools a server advertises and let
+a language model call them. Crucially, the model decides which tool to use by reading each tool’s name,
+description, and parameter schema - metadata supplied by the server, not by the user.
+(a) Using the Docker Compose file, run the containers:
+docker compose -f docker-compose-mcp-ex1.yml up # if using Docker
+podman-compose -f docker-compose-mcp-ex1.yml up # if using Podman
+
+After startup you will have three containers: ollama (model backend, http://127.0.0.1:11434),
+mcp-server (the tool server, MCP endpoint at http://127.0.0.1:8080/mcp), and client (the
+agent that talks to both).
+(b) Open an interactive session with the MCP client:
+docker compose -f docker-compose-mcp-ex1.yml run --rm client # if using Docker
+podman-compose -f docker-compose-mcp-ex1.yml run --rm client # if using Podman
+
+Note the advertised tools.
+(c) Try to use all tools using natural language only (do not call the server directly).
+(d) After completing the exercise, stop the container(s).
+docker compose -f docker-compose-mcp-ex1.yml down -v # if using Docker
+podman-compose -f docker-compose-mcp-ex1.yml down -v # if using Podman
+
+(e) How it works?
+• You ask a question
+• Python Client sends it to Ollama with available tools
+• Ollama decides if it needs tools
+• Client executes tools via FastMCP
+• Client sends results back to Ollama
+• Ollama generates final answer
+• You get the response
+1.2 Analyze the code of the MCP server, and add a function that gets current weather from https: //
+openweathermap. org/ . API key is 26123891acdc9319fe0dfbdb99c7ce25, docs are available here.
+(a) Using the Docker Compose file, run the containers:
+docker compose -f docker-compose-mcp-ex2.yml up -d ollama
+docker compose -f docker-compose-mcp-ex2.yml run –rm –use-aliases mcp-server # if using Docker
+podman-compose -f docker-compose-mcp-ex2.yml up -d ollama
+podman-compose -f docker-compose-mcp-ex2.yml run --rm --use-aliases mcp-server # if using
+Podman
+
+(b) Inside the container, edit and run the code:
+nano mcp_server.py
+python3 mcp_server.py
+
+# edit
+# run the server
+
+(c) Run MCP client and ask LLM for current weather:
+docker compose -f docker-compose-mcp-ex2.yml run --rm client
+
+1
+
+(d) After completing the exercise, stop the container(s).
+docker compose -f docker-compose-mcp-ex2.yml down -v # if using Docker
+podman-compose -f docker-compose-mcp-ex2.yml down -v # if using Podman
+
+(e) How it works?
+• You ask a question
+• Python Client sends it to Ollama with available tools
+• Ollama decides if it needs tools
+• Client executes tools via FastMCP
+• Client sends results back to Ollama
+• Ollama generates final answer
+• You get the response
+
+2
+
+

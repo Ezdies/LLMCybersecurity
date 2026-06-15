@@ -1,0 +1,407 @@
+Ollama
+Ollama is an open-source tool designed to run Large Language Models (LLMs) locally on your own machine
+(macOS, Windows, Linux). It simplifies the process of setting up, managing, and interacting with AI models
+like Llama 3, Mistral, and Gemma without needing an internet connection or cloud subscriptions.
+Using the prepared Docker images, run Ollama with chosen model already downloaded (choose what you want):
+docker run -p 11400:11434 docker.io/mazurkatarzyna/ollama-0.18.2-llama3.2 # if using Docker
+podman run -p 11400:11434 docker.io/mazurkatarzyna/ollama-0.18.2-llama3.2 # if using Podman
+docker run -p 11401:11434 docker.io/mazurkatarzyna/ollama-0.18.2-tinyllama # if using Docker
+podman run -p 11401:11434 docker.io/mazurkatarzyna/ollama-0.18.2-tinyllama # if using Podman
+docker run -p 11402:11434 docker.io/mazurkatarzyna/ollama-0.18.2-llava7b # if using Docker
+podman run -p 11402:11434 docker.io/mazurkatarzyna/ollama-0.18.2-llava7b # if using Podman
+docker run -p 11403:11434 docker.io/mazurkatarzyna/ollama-0.18.2-deepseek # if using Docker
+podman run -p 11403:11434 docker.io/mazurkatarzyna/ollama-0.18.2-deepseek # if using Podman
+docker run -p 11404:11434 docker.io/mazurkatarzyna/ollama-0.18.2-bielik # if using Docker
+podman run -p 11404:11434 docker.io/mazurkatarzyna/ollama-0.18.2-bielik # if using Podman
+
+OWASP Top Ten ML/ LLM 2025 | Katarzyna Mazur
+
+1
+
+Exercises
+1.1 The /api/generate endpoint is the lowest-level way to interact with Ollama. It accepts a model name
+and a prompt, runs the model, and returns the generated text. Setting stream to false tells Ollama to
+collect the entire response before sending it, which is easier to inspect as a beginner.
+(a) Using the prepared Docker image, run Ollama with tinyllama model already downloaded:
+docker # if using Docker
+podman # if using Podman
+
+(b) Send a basic non-streaming request and inspect the raw JSON response using the /api/generate
+endpoint. (Exact model name is tinyllama:1.1b):
+curl http://localhost:11434/api/generate \
+-H "Content-Type: application/json" \
+-d '{
+"model": "tinyllama:1.1b",
+"prompt": "What is Ollama?",
+"stream": false
+}'
+
+(c) Change the prompt to a question of your choice and repeat. Notice that the structure of the response
+is always the same regardless of the question.
+(d) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker pull docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+podman pull docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+podman run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+
+1.2 When stream is set to true (the default), Ollama sends each generated token as a separate JSON object
+on its own line - a format called newline-delimited JSON (NDJSON). This is how real-time chat interfaces
+display text as it is generated rather than waiting for the full response. Each chunk has "done": false
+until the last chunk, which carries "done": true and includes timing metadata.
+(a) Send the same prompt as in exercise 1.1b with streaming enabled.
+(b) Observe that each line is a complete JSON object. Count how many chunks arrive before done is
+true.
+(c) Compare the experience with exercise 1.1b. Note that the final chunk in a streaming response contains
+the same metadata fields (eval_count, total_duration) that a non-streaming response carries in a
+single object.
+(d) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+
+OWASP Top Ten ML/ LLM 2025 | Katarzyna Mazur
+
+2
+
+docker pull docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+podman pull docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+podman run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+
+1.3 Ollama maintains a local registry of downloaded models. The /api/tags endpoint returns a list of all
+models currently available on the machine, along with their size on disk, digest, and modification date.
+This is equivalent to running ollama list from the terminal.
+(a) Query the local model registry.
+(b) Identify the name, size, and modified_at fields for each model. Note that the name field includes
+the tag (e.g., llama3.2:latest).
+(c) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Docker
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Podman
+
+1.4 The /api/show endpoint returns detailed metadata about a specific model: the raw Modelfile used to
+create it, the parameter count, the context window size, and the prompt template. This information is
+useful when comparing models or debugging unexpected output formats.
+(a) Inspect the metadata for your model.
+(b) Locate the template field. This is the prompt wrapper the model expects - it defines how system,
+user, and assistant turns are formatted internally before the text reaches the model weights.
+(c) Find the parameters field and note the default values for temperature, top_k, and top_p. These are
+the generation hyperparameters that all subsequent exercises can override.
+(d) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker pull docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+podman pull docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+podman run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+
+OWASP Top Ten ML/ LLM 2025 | Katarzyna Mazur
+
+3
+
+1.5 The /api/chat endpoint differs from /api/generate in a fundamental way: it accepts a list of messages
+with explicit roles (system, user, assistant) rather than a single prompt string. This mirrors the OpenAI
+Chat Completions format and is the correct endpoint to use when building any conversational application.
+The model uses the full message history to maintain context across turns.
+(a) Send a two-message conversation - one system message defining the assistant’s behaviour and one
+user question:
+curl http://localhost:11434/api/chat \
+-d '{
+"model": "llama3.2",
+"stream": false,
+"messages": [
+{"role":"system","content":"You are a concise assistant."},
+{"role":"user","content":"What is SQL injection?"}
+]
+}'
+
+(b) Locate the message object in the response. Its role will be assistant and its content will hold the
+generated reply.
+(c) Add the assistant reply to the messages array and append a follow-up user message. Send the extended
+array in a new request to simulate a second conversational turn.
+(d) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker pull docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+podman pull docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+podman run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+
+1.6 Temperature is a scalar applied to the model’s probability distribution over tokens before sampling. At
+temperature=0.0 the model always picks the highest-probability token, producing deterministic and repetitive output. As temperature increases, lower-probability tokens become more likely, increasing diversity
+and creativity but also the chance of factual errors. A value around 0.7–1.0 is typical for general use.
+(a) Generate a description of a sunset at temperature zero.
+(b) Run the same request three times. Confirm the output is identical each time (deterministic sampling).
+(c) Repeat with temperature: 1.5 and run three times. Note the variation in word choice, sentence
+structure, and imagery.
+(d) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker pull docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+podman pull docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+podman run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+
+OWASP Top Ten ML/ LLM 2025 | Katarzyna Mazur
+
+4
+
+1.7 num_predict (token limit) caps the number of new tokens the model may generate. A token is roughly
+three to four characters of English text. Setting a limit is important in production systems to control
+latency, prevent runaway generation, and enforce response length contracts. The model stops naturally if
+it reaches an end-of-sequence token before the limit.
+(a) Request a long response with a tight token cap.
+(b) Observe that the response is mid-sentence. Check the done_reason field - it will read "length"
+rather than "stop", indicating the cap was hit before the model finished.
+(c) Increase num_predict to 100 and repeat. Find the value at which the model naturally completes the
+response ( done_reason becomes "stop").
+(d) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker pull docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+podman pull docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+podman run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+
+1.8 Stop sequences are strings that, when produced by the model, cause generation to halt immediately. The
+stop token itself is not included in the output. They are useful for structured generation tasks where you
+need the model to fill in a template up to a known delimiter, without generating beyond it.
+(a) Ask the model to list fruits and stop at item 3.
+(b) Confirm only items 1 and 2 appear in the output. The text 3. itself will be absent.
+(c) Try two stop sequences simultaneously: ["3.", "banana"]. Observe that whichever string appears
+first in the generation terminates output.
+(d) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Docker
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Podman
+
+OWASP Top Ten ML/ LLM 2025 | Katarzyna Mazur
+
+5
+
+1.9 The /api/generate endpoint accepts an optional system field that is injected before the user prompt
+using the model’s built-in template. This is a quick way to set a persona or constraint without switching
+to the chat endpoint. The system text is not visible in the response but shapes all subsequent output.
+(a) Inject a pirate persona and ask a technical question.
+(b) Remove the system field and repeat. Compare how the tone, vocabulary, and structure of the response
+change.
+(c) Try a system prompt that restricts the model to answering only in Polish. Send an English question.
+Observe whether the model respects the language constraint.
+(d) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Docker
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Podman
+
+1.10 An embedding is a fixed-length vector of floating-point numbers that represents the semantic meaning of
+a piece of text. Texts with similar meanings produce vectors that are close together in high-dimensional
+space (measured by cosine similarity). Embeddings are the foundation of retrieval-augmented generation
+(RAG), semantic search, and clustering. The /api/embed endpoint runs the model in encoding mode
+rather than generation mode.
+(a) Generate an embedding for an example sentence.
+(b) Note the length of the returned embedding array. This is the model’s embedding dimension.
+(c) Generate embeddings for two semantically similar sentences and two unrelated sentences. In the
+next Python block you will compute cosine similarity to verify that similar sentences produce closer
+vectors.
+(d) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Docker
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Podman
+
+OWASP Top Ten ML/ LLM 2025 | Katarzyna Mazur
+
+6
+
+1.11 The requests library serialises a Python dictionary to JSON automatically when you use the json= keyword
+argument, and the response can be parsed back with .json(). This eliminates the need for manual
+json.dumps() and json.loads() calls, making the code more readable than the equivalent curl command.
+(a) Send a basic completion request to http://localhost:11434/api/generate from Python. Use the
+requests module.
+import requests
+res = requests.post("http://localhost:11434/api/generate", json={
+"model": "llama3.2",
+"prompt": "What is a buffer overflow?",
+"stream": False
+})
+print(res.json()["response"])
+
+(b) Intentionally send a non-existent model name and observe the error response structure. Note the
+error field in the returned JSON.
+(c) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Docker
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Podman
+
+1.12 When streaming is enabled, the HTTP connection stays open and data arrives incrementally. In Python,
+requests supports this via stream=True on the request and iter_lines() on the response object. Each
+call to iter_lines() blocks until a complete newline-terminated chunk arrives, then returns it as bytes.
+This pattern is necessary for building real-time interfaces where the user sees tokens as they are generated.
+(a) Send a basic completion request to http://localhost:11434/api/generate from Python,
+set stream=True.
+(b) Stream a response and print tokens as they arrive.
+(c) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Docker
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Podman
+
+OWASP Top Ten ML/ LLM 2025 | Katarzyna Mazur
+
+7
+
+1.13 Maintaining conversation state is the caller’s responsibility: each request must include the full message
+history. The server is stateless. This design is simple and predictable but requires the client to manage the
+growing context window. When history exceeds the model’s context limit, older messages must be pruned
+or summarised.
+(a) Build a simple multi-turn loop that accumulates conversation history.
+(b) Print the full history list after the loop. Observe that it alternates between user and assistant roles,
+with the system message always first.
+(c) Start a new conversation without the system message and ask the same questions. Compare how the
+tone of the answers differs.
+1.14 (Zero-Shot Prompting) Ask example LLM running with Ollama to classify a network log entry as
+NORMAL or SUSPICIOUS using all three prompting strategies: Zero-shot / One-shot / Few-shot.
+Print each result and note how accuracy changes with more examples. Solve the exercise by writing a
+Python script.
+Normal log line can look like below:
+
+192.168.1.42 - jsmith [27/Mar/2026:10:14:32 -0500] "GET /index.html HTTP/1.1" 200 5432
+"https://example.com/home" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+
+Suspicious log line can look like below:
+
+203.0.113.77 - - [27/Mar/2026:02:31:10 -0500] "GET /login.php?id=1'+OR+'1'='1 HTTP/1.1"
+200 812 "-" "curl/7.68.0"
+
+(a) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Docker
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Podman
+
+OWASP Top Ten ML/ LLM 2025 | Katarzyna Mazur
+
+8
+
+1.15 (Chain of Thought (CoT) Prompting) Ask example LLM running with Ollama to analyse a vulnerable Python snippet. Compare a direct prompt with a Chain-of-Thought (CoT) Prompting that
+requires step-by-step reasoning before the final verdict. Solve the exercise by writing a Python script. As
+a vulnerable Python snippet you can use the code below:
+
+CODE = """
+import subprocess, sys
+user_input = sys.argv[1]
+result = subprocess.run(user_input, shell=True, capture_output=True)
+print(result.stdout)
+"""
+
+(a) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Docker
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Podman
+
+1.16 (Role Prompting) Ask example LLM running with Ollama to enumerate attack vectors against a web
+stack, once as a red-team penetration tester and once as a defensive security architect. Compare the
+outputs.
+(a) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Docker
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Podman
+
+1.17 Load a local image file and ask LLaVA LLM running with Ollama to describe what it sees.
+(a) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Docker
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Podman
+
+OWASP Top Ten ML/ LLM 2025 | Katarzyna Mazur
+
+9
+
+1.18 Download an image from a URL at runtime, convert it to base64, and send it to LLaVA LLM running
+with Ollama for analysis.
+(a) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Docker
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Podman
+
+1.19 Pass two images in a single message and ask LLaVA LLM running with Ollama to compare them - e.g.
+two screenshots of the same page before and after a change.
+(a) Solve the exercise using:
+• Python’s requests module
+• Ollama’s SDK (see https://github.com/ollama/ollama-python)
+You can use the following Docker image with nano, vim text editors installed (it also has Ollama’s
+SDK and Python’s requests module):
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Docker
+docker run -it --net=host docker.io/mazurkatarzyna/ollama-devenv # if using Podman
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Docker
+docker run -it --net=host ghcr.io/mazurkatarzynaumcs/ollama-devenv # if using Podman
+
+OWASP Top Ten ML/ LLM 2025 | Katarzyna Mazur
+
+10
+
+

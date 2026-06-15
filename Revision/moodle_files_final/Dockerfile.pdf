@@ -1,0 +1,26 @@
+# Builder image — compiles the malicious shared library
+# NOT part of docker-compose; run separately to produce evil.so
+#
+# Usage:
+#   docker build -t payload-builder ./builder
+#   docker run --rm -v "$(pwd):/out" payload-builder
+#
+# evil.so will appear in your current directory after the run.
+
+FROM ubuntu:22.04
+# build-essential includes gcc + libc6-dev (stdlib.h, stdio.h, unistd.h)
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends build-essential file && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+COPY payload.c .
+
+# -shared : produce a shared object (.so)
+# -fPIC   : position-independent code (required for shared libs)
+RUN gcc -shared -fPIC -o evil.so payload.c && \
+    file evil.so && \
+    echo "[+] Compiled evil.so: $(wc -c < evil.so) bytes"
+
+# Mount your working directory as /out — evil.so lands there
+CMD ["sh", "-c", "cp /build/evil.so /out/evil.so && echo '[+] evil.so saved to your local directory'"]

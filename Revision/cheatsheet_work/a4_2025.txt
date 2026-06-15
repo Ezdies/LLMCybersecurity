@@ -1,0 +1,43 @@
+Exercises: A04:2025 Cryptographic Failures
+
+4.1 CVE-2025-13877, CWE-320, CWE-321 NocoBase is the most extensible AI-powered no-code/lowcode platform for building business applications and enterprise solutions.
+In version up to 1.9.4/2.0.0-alpha.37 it has an authentication bypass vulnerability caused by insecure
+default JWT key usage. It allows attackers to forge valid JWT tokens without possessing any legitimate
+credentials.
+(a) Before running container(s), clear all Docker data:
+docker system prune -af # if using Docker
+docker volume prune -af # if using Docker
+docker network prune -f # if using Docker
+podman system prune -af # if using Podman
+podman volume prune -af # if using Podman
+podman network prune -f # if using Podman
+
+(b) Using the prepared Docker image, run vulnerable NocoBase:
+docker compose -f docker-compose-cve-2025-13877.yml up # if using Docker
+podman-compose -f docker-compose-cve-2025-13877.yml up # if using Podman
+
+Once launched, the vulnerable NocoBase will be available at http://127.0.0.1:13000.
+(c) Knowing that the valid user JWT has the following structure, try to generate a JWT for an administrator:
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEyLCJ0ZW1wIjp0cnVlLCJpYXQiOjE3NzQxMjc1NzgsIn
+NpZ25JblRpbWUiOjE3NzQxMjc1Nzg2NTEsImV4cCI6MTc3NDIxMzk3OCwianRpIjoiOGZiMDgzODYtMmMwYS00NWJkLTkxM
+WMtNjY0ZjI4ZDI2MDQ3In0.4MPfi7tbPH9LdnJMWPjcwUqnQEWvk5pnywnezghIPA4
+
+(d) Go to https://jwt.io and check what’s inside the decoded token. Is the signature verification
+succefful? Why?
+(e) Send the JWT from 4.1c to http://localhost:13000/api/auth:check endpoint to verify whether
+the application recognizes the user. (Use the HTTP GET method and the Authorization header.)
+(f) Use Hashcat to recover the signing secret from JWT. You may use the following wordlist.
+(g) Using https://jwt.io and the cracked secret, create a forged JWT for the administrator user.
+(h) Send forged admin’s JWT to the http://localhost:13000/api/auth:check endpoint. With the
+forged token, the application should recognize you as an administrator. (Use the HTTP GET method
+and the Authorization header.)
+(i) Estimate the criticality level of the vulnerability using CVSS calculator.
+(j) After successful exploitation, stop the container(s):
+docker compose -f docker-compose-cve-2025-13877.yml down -v # if using Docker
+podman-compose -f docker-compose-cve-2025-13877.yml down -v # if using Podman
+
+OWASP Top Ten 2025 in ML / LLM applications | Katarzyna Mazur
+
+1
+
+

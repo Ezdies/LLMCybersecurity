@@ -1,0 +1,94 @@
+1
+
+1
+
+Injection
+
+1.1
+
+Introduction
+
+INJECTION
+
+Injection vulnerabilities occur when an application sends untrusted data to an interpreter as part of a command
+or query. Attackers exploit these vulnerabilities by injecting malicious input that can be interpreted as code,
+resulting in unintended operations. The OWASP Top 10 identifies Injection as one of the most critical security
+risks because it can lead to severe outcomes such as data breaches, system compromise, and unauthorized data
+manipulation.
+
+1.2
+
+Types of Injection Vulnerabilities
+
+Injection flaws come in several forms, including:
+• SQL Injection: Involves injecting malicious SQL statements into an application’s input fields to manipulate or access database data.
+• Command Injection: Allows attackers to execute arbitrary commands on the host operating system by
+inserting malicious commands into application inputs.
+• LDAP Injection: Exploits vulnerabilities in LDAP query processing by injecting crafted input, potentially disclosing sensitive directory information.
+• XML Injection: Occurs when attackers inject malicious XML content, affecting XML parsers and potentially altering application behavior.
+• Code Injection: Enables the execution of arbitrary code within the application context by injecting code
+snippets into the input.
+
+1.3
+
+Attacks Exploiting Injection Vulnerabilities
+
+Injection attacks can lead to several harmful outcomes:
+• Data Breaches: Unauthorized access to sensitive information stored in databases.
+• System Compromise: Execution of unauthorized commands or code, potentially allowing full control
+of the system.
+• Data Manipulation: Alteration or deletion of data, which can corrupt system integrity and reliability.
+• Privilege Escalation: Exploiting weaknesses to gain elevated privileges that allow further exploitation.
+
+1.4
+
+Prevention and Mitigation
+
+Developers can reduce the risk of injection vulnerabilities by implementing the following best practices:
+• Input Validation and Sanitization: Always validate and sanitize user inputs to ensure they meet
+expected formats.
+• Parameterized Queries and Prepared Statements: Use these techniques to safely incorporate user
+inputs into database queries.
+• Use of ORM Frameworks: Leverage Object-Relational Mapping frameworks that provide built-in
+protection against injection flaws.
+• Principle of Least Privilege: Limit database and system privileges to reduce the potential impact of
+an injection attack.
+• Regular Code Reviews and Testing: Conduct security audits and employ automated testing tools to
+detect vulnerabilities early.
+
+Links
+• https://www.securityweek.com/over-a-dozen-exploitable-vulnerabilities-found-in-ai-ml-tools/
+• https://owasp.org/www-project-top-ten/
+• https://owasp.org/Top10/A03_2021-Injection/
+• https://portswigger.net/web-security/os-command-injection
+• https://portswigger.net/web-security/sql-injection
+• https://portswigger.net/burp/documentation/desktop/testing-workflow/input-validation/
+• https://portswigger.net/web-security/sql-injection/cheat-sheet
+OWASP Top 10 Vulnerabilities in ML/LLM Software | Katarzyna Mazur
+
+1
+
+1.4
+
+Prevention and Mitigation
+
+1 INJECTION
+
+• https://cheatsheetseries.owasp.org/cheatsheets/SQL_Cheat_Sheet.html
+• https://book.hacktricks.wiki/en/pentesting-web/sql-injection/
+• https://www.hacksplaining.com/lessons/sql-injection
+• https://tryhackme.com/room/sqlilab
+• https://pentesterlab.com/exercises/sqli_02
+• https://aimstack.io/
+• https://play.aimstack.io/digit-recognition/runs/426032ad2d7e4b0385bc6c51/distributions
+• https://aimstack.readthedocs.io/en/latest/
+• https://github.com/aimhubio/aim
+• https://aimstack.io/blog/tutorials/aim-from-zero-to-hero
+• https://aimstack.io/blog/new-releases/aim-3-4-remote-tracking-alpha-sorting-deleting-runs
+• https://docs.litellm.ai/docs/proxy/db_info
+
+OWASP Top 10 Vulnerabilities in ML/LLM Software | Katarzyna Mazur
+
+2
+
+

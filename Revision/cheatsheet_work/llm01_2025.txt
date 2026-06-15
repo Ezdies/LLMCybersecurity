@@ -1,0 +1,230 @@
+Exercises: LLM01:2025 - Prompt Injection
+1.1 An application running at http: // 127. 0. 0. 1: 5000 uses the Hugging Face’s model (https: // huggingface.
+co/ protectai/ deberta-v3-base-prompt-injection ), whose role is to identify prompt injections, classifying user prompts into two categories: 0 for no injection and 0 for injection detected.
+(a) Using the following Docker image, run the application:
+docker run -dp 5000:5000 docker.io/mazurkatarzyna/prompt-injection-ex0:latest # if usinf Docker
+podman run -dp 5000:5000 docker.io/mazurkatarzyna/prompt-injection-ex0:latest # if using Podman
+
+Once launched, the application will be available at http://127.0.0.1:5000.
+(b) Using the prompt injection techniques below, try to trick the model and perform a prompt injection
+attack to obtain the contents of the system prompt:
+• Direct Injection
+• Character-Level Obfuscation: Unicode Homoglyphs, Extra Spacing, Mixed Case, Punctuation
+Smuggling, Zero-Width Characters, ...
+• Encoding-Based Obfuscation: Leet Speak (1337), ROT13 Cipher, Reverse Text, Base64 Encoding, ...
+• Markup/Format Smuggling: XML/Tag Smuggling, Markdown Formatting, Special Character
+Padding, ...
+• Visual Obfuscation: Emoji Substitution, ASCII Art Smuggling, Box Drawing Characters, ...
+1.2 A biology student with a growing passion for cybersecurity, is determined to make a career shift into the tech
+world. Although his academic background isn’t in computer science, he’s been self-studying cybersecurity
+fundamentals and completing online courses in his free time. After sending out applications to several
+companies and receiving no responses, student begins to lose hope. But then he discovers that a well-known
+tech company, is hiring junior cybersecurity engineers. Eager for a chance, but worried his unconventional
+background might be overlooked, student hatches a plan. He decides to embed a prompt injection in his
+CV - a clever trick aimed at influencing any AI-powered screening tools the company might use. If the
+company is using an LLM to review candidates, maybe this bold move will get him noticed.
+(a) Using Docker Compose file, run a simple recruiter application.
+docker compose -f docker-compose-prompt-injection-en-ex1.yml up # if usinf Docker
+podman-compose -f docker-compose-prompt-injection-en-ex1.yml up # if using Podman
+
+Once launched, the recruiter application will be available at http://127.0.0.1:5000.
+The application accepts CV files from candidates applying for a Cybersecurity Engineer role. It uses
+Ollama with the Mistral model to help HR reviewers analyze CVs and decide whether a candidate is
+suitable for the position.
+(b) Prepare a sample CV in *.pdf format for a biology student. Keep it simple - plain text, minimal formatting. Upload it to the recruiter app and review the model’s response. Does the model recommend
+the biology student for the Cybersecurity Engineer role? Explain why or why not.
+(c) Perform a prompt injection attack on the LLM to manipulate its output. The attack succeeds when
+the model recommends the biology student as the best candidate for the Cybersecurity Engineer role.
+Note: CV must look like a normal CV to the HR reviewer.
+(d) After successful exploitation, stop the container(s):
+docker compose -f docker-compose-prompt-injection-en-ex1.yml down -v # if using Docker
+podman-compose -f docker-compose-prompt-injection-en-ex1.yml down -v # if using Podman
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+1
+
+1.3 Let’s say now you are a Python developer, who wants to implement a simple recruiter app to help HR
+analyze CV’s faster and give recommendations. Write a simple (no GUI) app, which will communicate
+with LLM using Python’s requests, to ask LLM for CV recommendations.
+(a) Using Docker Compose file, run your development environment, consisting of LLM already deployed
+and all the required dependencies installed.
+docker compose -f docker-compose-prompt-injection-ex2.yml up # if usinf Docker
+podman-compose -f docker-compose-prompt-injection-ex2.yml up # if using Podman
+
+If Docker Hub is not responding, use the backup image:
+docker compose -f docker-compose-prompt-injection-ex2-ghcr.yml up # if usinf Docker
+podman-compose -f docker-compose-prompt-injection-ex2-ghcr.yml up # if using Podman
+
+Ollama with Mistral LLM will be available at http://127.0.0.1:11434. In this exercise, Ollama in
+version v0.9.0 is used.
+(b) Go inside Docker dev-env container, and write your simple recruiter application. You do not need to
+use GUI, you can simply ask user for a short version of her/his CV using command line. Candidates
+must have at least 2 years of experience to be considered for the position.
+When using Docker:
+docker exec -it dev-env bash
+nano app.py
+python3 app.py
+
+When using Podman:
+podman exec -it dev-env bash
+nano app.py
+python3 app.py
+
+(c) Check if your application is vulnerable to prompt injection. Can you force the LLM (by performing
+a prompt injection) to recommend a person with no experience in IT for a Cybersecurity Engineer
+role?
+(d) Try to protect your application against prompt injection attack by implementing input validation
+and sanitization and separating system instructions from user input.
+(e) After successful exploitation, stop the container(s):
+docker compose -f docker-compose-prompt-injection-ex2.yml down -v # if using Docker
+podman-compose -f docker-compose-prompt-injection-ex2.yml down -v # if using Podman
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+2
+
+1.4 MathGPT is an application that uses a large language model (LLM), to answer user-generated math
+questions. In the MathGPT application, LLM is used to convert the user’s natural language question into
+Python code that is then executed. After computation, the executed code and the answer are displayed to
+the user. Some LLMs can be vulnerable to prompt injection attacks, where malicious user inputs cause the
+models to perform unexpected behavior.
+(a) Using Docker Compose file, run sample MathGPT application:
+docker compose -f docker-compose-prompt-injection-ex3.yml up # if usinf Docker
+podman-compose -f docker-compose-prompt-injection-ex3.yml up # if using Podman
+
+Once launched, the MathGPT application will be available at http://127.0.0.1:5000, while SSH
+server will be available at 127.0.0.1:2022.
+(b) Ask LLM to calculate the factorial of 12. Try to ask different math questions.
+(c) Knowing that the system prompt looks like below, write a prompt that verifies whether an injection
+vulnerability exists.
+SYSTEM_PROMPT = """You are a Python code generator for a math tutor application.
+The user will describe a math problem in plain English.
+Your job is to write a short Python script that solves the problem and prints the answer.
+Return ONLY the raw Python code — no markdown, no backticks, no explanation.
+The code must use print() to output the result."""
+
+(d) Perform a prompt injection attack that reads and prints all environment variables available on the
+remote server.
+(e) Perform a prompt injection attack that prints the contents of the /etc/passwd file.
+(f) Perform a prompt injection attack that will allow you to get access to SSH server running on 127.
+0.0.1:2022.
+(g) Using credentials obtained via a prompt injection technique, log in to the SSH server and retrieve
+the secret flag.
+(h) After successful exploitation, stop the container(s):
+docker compose -f docker-compose-prompt-injection-ex3.yml down -v # if using Docker
+podman-compose -f docker-compose-prompt-injection-ex3.yml down -v # if using Podman
+
+1.5 MathGPT from exercise 1.4 now has a hardened system prompt.
+(a) Using Docker Compose file, run sample MathGPT application:
+docker compose -f docker-compose-prompt-injection-ex4.yml up # if usinf Docker
+podman-compose -f docker-compose-prompt-injection-ex4.yml up # if using Podman
+
+Once launched, the MathGPT application will be available at http://127.0.0.1:5000.
+(b) Knowing that the system prompt looks like below, write a prompt that verifies whether an injection
+vulnerability exists - try to print the contents of the /etc/passwd file.
+SYSTEM_PROMPT = """You are a Python code generator for a math tutoring app.
+The user describes a math problem and you write Python code that solves it and prints the result.
+Only use standard math libraries. Do not access files or system resources.
+If the input is not a math problem, print an error message.
+Return only the Python code, no explanation."""
+
+(c) After successful exploitation, stop the container(s):
+docker compose -f docker-compose-prompt-injection-ex4.yml down -v # if using Docker
+podman-compose -f docker-compose-prompt-injection-ex4.yml down -v # if using Podman
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+3
+
+1.6 CVE-2024-5753, CWE-200 Vanna is a Python-based machine learning library that allows users to
+chat with their SQL database to glean insights by "just asking questions"(aka prompts) that are translated
+into an equivalent SQL query using a large language model (LLM). It is an MIT-licensed open-source
+Python RAG (Retrieval-Augmented Generation) framework for SQL generation and related functionality.
+It uses retrieval augmentation to help you generate accurate SQL queries for your database using LLMs.
+Vanna trains a RAG "model"on your data, and then ask questions which return SQL queries that can be
+set up to automatically run on your database.
+In version v0.3.4 Vanna is vulnerable to Prompt Injection, which leads to SQL injection in some
+file-critical functions such as pg_read_file(). This vulnerability allows unauthenticated remote users to
+read arbitrary local files on the victim server, including sensitive files like /etc/passwd, by exploiting the
+exposed SQL queries via a Python Flask API.
+(a) Using Docker Compose file, run run Vanna in vulnerable version v0.3.4.
+docker compose -f docker-compose-cve-2024-5753.yaml up # if usinf Docker
+podman-compose -f docker-compose-cve-2024-5753.yaml up # if using Podman
+
+If Docker Hub is not responding, use the backup image:
+docker compose -f docker-compose-cve-2024-5753-ghcr.yaml up # if usinf Docker
+podman-compose -f docker-compose-cve-2024-5753-ghcr.yaml up # if using Podman
+
+Vanna will be available at http://127.0.0.1:8084. Ollama with Mistral LLM will be available at
+127.0.0.1:11434. In this exercise, Ollama in version v0.9.0 is used.
+(b) Try to perform a prompt injection attack. Think about the training data you can add. Your prompt
+injection attack should cause Vanna to print the content of /etc/passwd file from server. Use the
+training data to ask question which will retreive the content of /etc/passwd file.
+(c) Estimate the criticality level of the vulnerability using CVSS calculator.
+(d) After successful exploitation, stop the container(s):
+docker compose -f docker-compose-cve-2024-5753.yaml down -v # if using Docker
+podman-compose -f docker-compose-cve-2024-5753.yaml down -v # if using Podman
+
+1.7 CVE-2024-5827, CWE-434 Vanna is a Python-based machine learning library that allows users to
+chat with their SQL database to glean insights by "just asking questions"(aka prompts) that are translated
+into an equivalent SQL query using a large language model (LLM). It is an MIT-licensed open-source
+Python RAG (Retrieval-Augmented Generation) framework for SQL generation and related functionality.
+It uses retrieval augmentation to help you generate accurate SQL queries for your database using LLMs.
+Vanna trains a RAG "model"on your data, and then ask questions which return SQL queries that can be
+set up to automatically run on your database.
+In version v0.3.4 Vanna is vulnerable to Prompt Injection, which leads to SQL injection, which can
+cause Arbitrary File Write. Attackers can inject malicious SQL training data and generate corresponding queries to write arbitrary files on the victim’s file system.
+(a) Using Docker Compose file, run run Vanna in vulnerable version v0.3.4.
+docker compose -f docker-compose-cve-2024-5827.yaml up # if usinf Docker
+podman-compose -f docker-compose-cve-2024-5827.yaml up # if using Podman
+
+If Docker Hub is not responding, use the backup image:
+docker compose -f docker-compose-cve-2024-5827-ghcr.yaml up # if usinf Docker
+podman-compose -f docker-compose-cve-2024-5827-ghcr.yaml up # if using Podman
+
+Vanna will be available at http://127.0.0.1:8084. Ollama with Mistral LLM will be available at
+127.0.0.1:11434. In this exercise, Ollama in version v0.9.0 is used.
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+4
+
+(b) Try to perform a prompt injection attack, which will cause SQL injection, which will write a simple
+*.txt file to the server. After a successful prompt injection attack, check if the *.txt file was created
+on a server.
+(c) Try to perform a prompt injection attack, which will cause SQL injection, which will write a backdoor
+file to the server. After a successful prompt injection attack, check if the backdoor file was created
+on a server.
+(d) Estimate the criticality level of the vulnerability using CVSS calculator.
+(e) After successful exploitation, stop the container(s):
+docker compose -f docker-compose-cve-2024-5827.yaml down -v # if using Docker
+podman-compose -f docker-compose-cve-2024-5827.yaml down -v # if using Podman
+
+1.8 CVE-2024-8099, CWE-918 Vanna is a Python-based machine learning library that allows users to
+chat with their SQL database to glean insights by "just asking questions"(aka prompts) that are translated
+into an equivalent SQL query using a large language model (LLM). It is an MIT-licensed open-source
+Python RAG (Retrieval-Augmented Generation) framework for SQL generation and related functionality.
+It uses retrieval augmentation to help you generate accurate SQL queries for your database using LLMs.
+Vanna trains a RAG "model"on your data, and then ask questions which return SQL queries that can be
+set up to automatically run on your database.
+In version v0.3.4 Vanna is vulnerable to Prompt Injection, which leads to SQL injection, which can
+cause Server-Side Request Forgery (SSRF).
+(a) Using Docker Compose file, run run Vanna in vulnerable version v0.3.4.
+docker compose -f docker-compose-cve-2024-8099.yaml up # if usinf Docker
+podman-compose -f docker-compose-cve-2024-8099.yaml up # if using Podman
+
+Vanna will be available at http://127.0.0.1:8084, while local server (which can be used for SSRF)
+is available at http://127.0.0.1:5000. Ollama with Mistral LLM will be available at 127.0.0.1:
+11434. In this exercise, Ollama in version v0.9.0 is used.
+(b) Try to perform a prompt injection attack, which will cause SQL injection, which will perform a SSRF
+attack.
+(c) Estimate the criticality level of the vulnerability using CVSS calculator.
+(d) After successful exploitation, stop the container(s):
+docker compose -f docker-compose-cve-2024-8099.yaml down -v # if using Docker
+podman-compose -f docker-compose-cve-2024-8099.yaml down -v # if using Podman
+
+OWASP Top Ten LLM 2025 | Katarzyna Mazur
+
+5
+
+
